@@ -254,7 +254,6 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
     }
     .transit-mid-pill.mode-flight { border-color: #2563EB; color: #1D4ED8; }
-    .transit-mid-pill.mode-trek   { border-color: #059669; color: #047857; }
 
     /* Custom Leaflet Tooltip */
     .custom-route-tooltip {
@@ -343,9 +342,9 @@
           <p class="text-xs text-stone-500 mt-0.5">60 Days • Late June – Late August • Open-Jaw</p>
           <a href="timeline.html" class="inline-block text-xs font-semibold text-red-700 underline underline-offset-2 hover:text-red-900 mt-1">Booking timeline</a>
         </div>
-        <button id="toggleBudgetBtn" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1">
+        <button id="toggleBudgetBtn" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition flex items-center gap-1">
           <span>💰</span>
-          <span id="budgetPillTotal">$5,155</span>
+          <span id="budgetPillTotal">$5,431</span>
         </button>
       </div>
 
@@ -357,7 +356,7 @@
             <button id="modePartnerBtn" class="px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition">Partner Split</button>
           </div>
           <button id="expandBudgetChevron" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1">
-            <span id="budgetStatusText" class="text-red-700">$55 over $5,100</span>
+            <span id="budgetStatusText" class="text-red-700">$331 over $5,100</span>
             <svg id="budgetChevronIcon" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </button>
         </div>
@@ -373,34 +372,41 @@
             <span class="font-semibold text-stone-900">$140</span>
           </div>
           <div class="flex justify-between text-stone-600">
-            <span id="lodgingLabel">Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)</span>
-            <span id="lodgingCost" class="font-semibold text-stone-900">$1,534</span>
+            <span id="lodgingLabel">Lodging (Hostels + Private Yunnan/Shanxi, 58 nts)</span>
+            <span id="lodgingCost" class="font-semibold text-stone-900">$1,612</span>
           </div>
           <div class="flex justify-between text-stone-600">
             <span>Food & Drinks</span>
             <span class="font-semibold text-stone-900">$960</span>
           </div>
           <div class="flex justify-between text-stone-600">
-            <span>Domestic Trains & 2 Flights</span>
-            <span class="font-semibold text-stone-900">$696</span>
+            <span>Between Cities (Trains & 1 Flight*)</span>
+            <span id="transportCost" class="font-semibold text-stone-900">$641</span>
+          </div>
+          <div class="flex justify-between text-stone-600">
+            <span>Local Transport</span>
+            <span id="localCost" class="font-semibold text-stone-900">$268</span>
           </div>
           <div class="flex justify-between text-stone-600">
             <span>Attractions & Parks</span>
             <span class="font-semibold text-stone-900">$440</span>
           </div>
           <div class="flex justify-between text-stone-600">
-            <span>Wulong & Dazu Day Trips</span>
-            <span class="font-semibold text-stone-900">$100</span>
+            <span>Wulong & Dazu (Optional) Day Trips</span>
+            <span class="font-semibold text-stone-900">$85</span>
           </div>
           <div class="pt-1.5 border-t border-orange-200/70 flex justify-between items-center font-bold text-stone-900">
             <span>Est. Per-Person All-In</span>
-            <span id="budgetTotalValue" class="text-red-700 text-sm">$5,155 / $5,100</span>
+            <span id="budgetTotalValue" class="text-red-700 text-sm">$5,431 / $5,100</span>
           </div>
           <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
             <div id="budgetProgressBar" class="h-full bg-red-500 rounded-full transition-all duration-300" style="width: 100%;"></div>
           </div>
           <p id="budgetNote" class="text-[10.5px] text-stone-500 leading-snug">
-            Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms across 59 nights.
+            Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms for 58 nights, plus one on a sleeper train.
+          </p>
+          <p class="text-[10.5px] text-stone-500 leading-snug">
+            *The Guangzhou–Lijiang flight is an estimate: ¥1,100 ($164). If you pay the $330 fare seen in December 2026, add about $166. By rail, the total falls by about $57. Travel insurance isn't included. <a href="timeline.html#budget" class="font-semibold text-stone-700 underline">Details and ways to trim</a>
           </p>
         </div>
       </div>
@@ -430,7 +436,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h2 class="font-display font-extrabold text-[13px] text-stone-900 leading-tight truncate">China Route Map</h2>
-          <p class="text-[10.5px] text-stone-500 leading-tight mt-0.5">14 Hubs + 6 Spokes • 60d</p>
+          <p class="text-[10.5px] text-stone-500 leading-tight mt-0.5">14 Hubs + 5 Spokes • 60d</p>
         </div>
         <button
           id="collapseHudBtn"
@@ -445,10 +451,10 @@
         <div class="py-1.5 px-2.5 rounded-xl bg-blush border border-orange-200/60 flex items-center justify-between">
           <div>
             <div class="text-[9.5px] uppercase tracking-wider font-semibold text-stone-500">Total Distance</div>
-            <div id="hudDistanceKm" class="font-display font-extrabold text-base text-stone-900 leading-tight">~7,840 km</div>
+            <div id="hudDistanceKm" class="font-display font-extrabold text-base text-stone-900 leading-tight">~8,665 km</div>
           </div>
           <div class="text-right">
-            <div id="hudDistanceMi" class="text-[11px] font-semibold text-stone-600">4,870 mi</div>
+            <div id="hudDistanceMi" class="text-[11px] font-semibold text-stone-600">5,384 mi</div>
             <div id="hudTourLegLabel" class="text-[9.5px] text-stone-400">HKG → PVG</div>
           </div>
         </div>
@@ -457,15 +463,11 @@
         <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10.5px] text-stone-600">
           <div class="flex items-center gap-1.5">
             <span class="w-3.5 h-1 rounded-full bg-red-600 inline-block shrink-0"></span>
-            <span class="truncate">High-Speed Rail</span>
+            <span class="truncate">Rail</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="w-3.5 h-0.5 border-t-2 border-dashed border-blue-600 inline-block shrink-0"></span>
-            <span class="truncate">2 Flights</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-3.5 h-1 rounded-full bg-emerald-600 inline-block shrink-0"></span>
-            <span class="truncate">Shuttle / Trek</span>
+            <span class="truncate">1 Flight</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="w-3.5 h-0.5 border-t-2 border-dotted border-amber-600 inline-block shrink-0"></span>
@@ -490,7 +492,7 @@
             <span id="tourBtnIcon">▶</span>
             <span id="tourBtnText">Tour Route</span>
           </button>
-          <button id="toggleSpokesBtn" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap" title="Toggle 6 Day-Trip Spokes">
+          <button id="toggleSpokesBtn" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap" title="Toggle 5 Day-Trip Spokes">
             Spokes: ON
           </button>
           <button id="fitRouteBtn" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold py-1.5 px-2 rounded-xl transition" title="Reset View">
@@ -510,7 +512,7 @@
             <div class="flex items-center gap-1.5"><span class="drone-badge drone-permission">!</span><span>Permission</span></div>
             <div class="flex items-center gap-1.5"><span class="drone-badge drone-unknown">?</span><span>No rule found</span></div>
           </div>
-          <p class="drone-only mt-1.5 text-[10.5px] font-semibold text-red-700 leading-snug">You can't bring a drone into Beijing, even in transit.</p>
+          <p class="drone-only mt-1.5 text-[10.5px] font-semibold text-red-700 leading-snug">You can't bring a drone into Beijing, even in transit. This route gets there on Day 39.</p>
         </div>
       </div>
     </div>
@@ -629,6 +631,13 @@
           </div>
           <div id="detailExperiences" class="space-y-2"></div>
         </div>
+
+        <!-- Optional Extras -->
+        <div id="detailExtrasSection" class="hidden">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">Optional Extras</h4>
+          <p class="text-[11px] text-stone-500 mt-0.5 mb-2">Not in the budget. Prices checked Dec 26, 2026.</p>
+          <ul id="detailExtras" class="space-y-2"></ul>
+        </div>
       </div>
 
       <!-- Prev / Next Stop Footer Navigation -->
@@ -660,16 +669,19 @@
 
     /**
      * =========================================================================
-     * 2. COMPLETE 60-DAY, 4-PHASE, 14-HUB + 6-SPOKE ITINERARY DATA
+     * 2. COMPLETE 60-DAY, 5-PHASE, 14-HUB + 5-SPOKE ITINERARY DATA
      * =========================================================================
      */
     const PHASES = [
-      { id: 1, title: "Phase 1: Southern Coast & Karst", days: "Days 1–8" },
-      { id: 2, title: "Phase 2: Cool High-Altitude Yunnan Escape", days: "Days 9–19" },
-      { id: 3, title: "Phase 3: Sichuan, Cyberpunk Mountains & Avatar Peaks", days: "Days 20–36" },
-      { id: 4, title: "Phase 4: Ancient Dynasties, Temples & Coastal Finale", days: "Days 37–60" }
+      { id: 1, title: "Phase 1: Hong Kong, Karst & Canton", days: "Days 1–9" },
+      { id: 2, title: "Phase 2: Cool High-Altitude Yunnan", days: "Days 10–16" },
+      { id: 3, title: "Phase 3: Chongqing Hub & Avatar Peaks", days: "Days 17–28" },
+      { id: 4, title: "Phase 4: Ancient Capitals & the Great Wall", days: "Days 29–44" },
+      { id: 5, title: "Phase 5: West Lake, Hongcun & Shanghai Hub", days: "Days 45–60" }
     ];
 
+    // legYuan is the fare to reach a stop; localYuan is getting around while you're there.
+    // The budget adds both up. lodgingAssumed marks room rates nobody has checked yet.
     const STOPS = [
       {
         id: "hk", num: 1, phaseId: 1, name: "Hong Kong", region: "Hong Kong SAR",
@@ -682,7 +694,7 @@
         transitMode: "intl", transitIcon: "🛬", transitPill: "Arrival",
         transitSummary: "Open-Jaw Arrival Flight (HKG)",
         transitDetail: "Arrive in Hong Kong (HKG). Most Western passports enter HK visa-free; cross into Mainland China just once on Day 5 via West Kowloon HSR.",
-        distanceKm: 0,
+        distanceKm: 0, localYuan: 188,
         lodgingSolo: 44, lodgingPartner: 38,
         svgType: "city",
         summary: "Victoria Peak, Star Ferry, Tian Tan Big Buddha & Kowloon dim sum.",
@@ -695,159 +707,116 @@
         ]
       },
       {
-        id: "guilin", num: 2, phaseId: 1, name: "Guilin & Yangshuo", region: "Guangxi",
-        lat: 24.7784, lng: 110.4966, labelPos: "bottom",
-        daysLabel: "Days 5–8 • 4d",
+        id: "guilin", num: 2, phaseId: 1, name: "Yangshuo", region: "Guilin, Guangxi",
+        lat: 24.7784, lng: 110.4966, labelPos: "left",
+        daysLabel: "Days 5–6 • 2d",
         tempPill: "32°C Karst",
         climateNote: "32°C warm karst valley — early morning starts beat midday heat.",
-        summerTip: "Start your Yulong River bike ride by 7:30 AM before tour buses arrive, and take a midday AC break in a riverside café before climbing Xianggong Hill for golden hour.",
+        summerTip: "You have one full day here, so start your Yulong River bike ride by 7:30 AM, before the tour buses arrive. Take a midday AC break in a riverside café, then climb Xianggong Hill for golden hour.",
         categories: ["Nature & Hikes"],
-        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 3h",
-        transitSummary: "🚄 3h HSR from HK West Kowloon (~$61 to $67)",
-        transitDetail: "Direct High-Speed Rail with co-located HK exit and Mainland China entry immigration right inside West Kowloon Station.",
-        distanceKm: 580,
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 3.5h",
+        transitSummary: "🚄 3.5h HSR via Guangzhou South (~$56)",
+        transitDetail: "High-speed rail from West Kowloon, where you clear Hong Kong exit and Mainland China entry in one station. Change at Guangzhou South for Yangshuo.",
+        distanceKm: 520, legYuan: 375, localYuan: 160,
         lodgingSolo: 22, lodgingPartner: 20,
         svgType: "mountain",
-        summary: "Li River cruise to Xingping, Xianggong Hill sunrise & Yulong River cycling.",
-        wikiPhotos: ["Li_River_(Guangxi)", "Yangshuo_County", "Reed_Flute_Cave"],
+        summary: "Two nights among the limestone peaks: Yulong River cycling, Xingping's ¥20 note view & Xianggong Hill.",
+        wikiPhotos: ["Li_River_(Guangxi)", "Yangshuo_County"],
         experiences: [
-          "Li River karst cruise to scenic Xingping (the ¥20 note view)",
-          "Sunrise over Xianggong Hill overlooking the river bend",
           "Cycling through Yulong River rice paddies & limestone towers",
-          "Illuminated limestone caverns of Reed Flute Cave"
+          "Li River bend at Xingping (the ¥20 note view)",
+          "Golden hour from Xianggong Hill, above the river bend"
+        ],
+        extras: [
+          { text: "Via ferrata with a 200 m zip line, from $45", link: "https://yangshuowildways.com/activities/via-ferrata-yangshuo" },
+          { text: "Half-day guided rock climbing, $50", link: "https://yangshuowildways.com/activities/rock-climbing-yangshuo" }
         ]
       },
       {
-        id: "dali", num: 3, phaseId: 2, name: "Dali, Yunnan", region: "Yunnan (1,970m)",
-        lat: 25.6947, lng: 100.1636, labelPos: "bottom",
-        daysLabel: "Days 9–11 • 3d",
-        tempPill: "22°C Cool",
-        climateNote: "22°C cool & crisp at 1,970m — welcome escape from southern humidity.",
-        summerTip: "High-altitude UV is strong even at 22°C—pack sunscreen and a light rain shell for brief afternoon mountain showers over Erhai Lake.",
-        categories: ["Nature & Hikes", "Temples & History"],
-        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 7h",
-        transitSummary: "🚄 7h HSR via Kunming (~$58)",
-        transitDetail: "Smooth High-Speed Rail climbing onto the cool Yunnan-Guizhou Plateau via Kunming.",
-        distanceKm: 1230,
-        lodgingSolo: 20, lodgingPartner: 18,
-        svgType: "water",
-        summary: "Cycling Erhai Lake, Three Pagodas, Bai Old Town courtyards & Cangshan cableway.",
-        wikiPhotos: ["Three_Pagodas", "Erhai_Lake", "Dali_Old_Town"],
+        id: "guangzhou", num: 3, phaseId: 1, name: "Guangzhou", region: "Guangdong",
+        lat: 23.1291, lng: 113.2644, labelPos: "top",
+        daysLabel: "Days 7–9 • 3d",
+        tempPill: "33°C Humid",
+        climateNote: "33°C, humid and often stormy — museums and long dim sum lunches suit the afternoons.",
+        summerTip: "Go for dim sum in the morning, when locals do. Walk Shamian Island and the old lanes before 10 AM or after 5 PM, and save the Canton Tower for a free look from across the river at night.",
+        categories: ["Cities", "Temples & History"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2–3h",
+        transitSummary: "🚄 2–3h HSR from Yangshuo (~$24)",
+        transitDetail: "Direct high-speed rail from Yangshuo to Guangzhou South, then the metro into the old city.",
+        distanceKm: 380, legYuan: 160, localYuan: 45,
+        lodgingSolo: 25, lodgingPartner: 23, lodgingAssumed: true,
+        svgType: "city",
+        summary: "Cantonese food, colonial Shamian Island, arcaded old streets & the carved Chen Clan Hall.",
+        wikiPhotos: ["Chen_Clan_Ancestral_Hall", "Shamian_Island", "Canton_Tower"],
         experiences: [
-          "Cycling the traffic-free Erhai Lake shoreline corridor",
-          "Tang-dynasty Three Pagodas of Chongsheng Temple",
-          "Bai Old Town courtyards & artisanal cafés in Xizhou",
-          "Cangshan Mountain cableway & cloud-level hiking trail"
+          "Morning tea & dim sum in a traditional Cantonese teahouse",
+          "Shamian Island's old consulates & banyan-lined streets on foot",
+          "Chen Clan Ancestral Hall's wood, stone & ceramic carving",
+          "Arcaded streets & narrow lanes around Yongqing Fang",
+          "Nanyue King Museum, built around a 2,000-year-old royal tomb"
         ]
       },
       {
         id: "lijiang", num: 4, phaseId: 2, name: "Lijiang, Yunnan", region: "Yunnan (2,400m)",
         lat: 26.8721, lng: 100.2299, labelPos: "right",
-        daysLabel: "Days 12–14 • 3d",
+        daysLabel: "Days 10–14 • 5d",
         tempPill: "21°C Cool",
-        climateNote: "21°C cool mountain air at 2,400m — staging base for Tiger Leaping Gorge.",
-        summerTip: "Stay in quieter Shuhe or Baisha Village instead of the loud central bar street, and stash your main bag at your guesthouse before hiking Tiger Leaping Gorge.",
+        climateNote: "21°C cool mountain air at 2,400m — July is the rainy season, so keep mornings for the views.",
+        summerTip: "Stay in quieter Shuhe or Baisha Village instead of the loud central bar street. Take the first two days easy, then ride the large cable car on Jade Dragon Snow Mountain on Day 12. Its tickets open 7 days ahead and sell out fast.",
         categories: ["Temples & History", "Nature & Hikes"],
-        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2h",
-        transitSummary: "🚄 2h HSR from Dali (~$12)",
-        transitDetail: "Scenic 2-hour High-Speed Rail north from Dali into Naxi country.",
-        distanceKm: 170,
+        transitMode: "flight", transitIcon: "✈️", transitPill: "✈️ 3h",
+        transitSummary: "✈️ 3h nonstop from Guangzhou (~$164, an estimate)",
+        transitDetail: "¥1,100 ($164) is an estimate: the cheapest nonstop on sale in December 2026 was $330. From about May, buy at ¥1,100 or less. Above ¥1,300 ($194), go by rail for about ¥720 ($107) and 14 hours.",
+        distanceKm: 1360, legYuan: 1100, localYuan: 110,
         lodgingSolo: 21, lodgingPartner: 19,
         svgType: "temple",
-        summary: "Lijiang Old Town canals, Black Dragon Pool, Baisha village murals & Jade Dragon Snow Mountain.",
+        summary: "Five slower nights: Old Town canals, Baisha village murals, Black Dragon Pool & Jade Dragon Snow Mountain.",
         wikiPhotos: ["Old_Town_of_Lijiang", "Jade_Dragon_Snow_Mountain", "Black_Dragon_Pool"],
+        spokeIds: ["tlg"],
         experiences: [
           "Lijiang Old Town stone canals & Mu's Residence",
           "Black Dragon Pool reflections of Jade Dragon Snow Mountain",
           "Quiet Naxi murals & mountain-view cafés in Baisha Village",
-          "Prep & luggage storage for Tiger Leaping Gorge"
+          "Jade Dragon Snow Mountain's large cable car, up to 4,506 m"
         ]
       },
       {
-        id: "tlg", num: 5, phaseId: 2, name: "Tiger Leaping Gorge", region: "Yunnan Canyon",
-        lat: 27.1856, lng: 100.1167, labelPos: "left",
-        daysLabel: "Days 15–16 • 2d",
-        tempPill: "20°C Cool",
-        climateNote: "20°C alpine canyon — crisp morning hiking weather.",
-        summerTip: "Forward your big bag from Qiaotou directly to Tina's Guesthouse (~¥20–30) so you hike the 28 Bends with just a light daypack, and carry your physical passport for the checkpoint.",
-        categories: ["Nature & Hikes"],
-        transitMode: "trek", transitIcon: "🥾", transitPill: "🥾 2d Trek",
-        transitSummary: "🚐 2h Shuttle + 🥾 2-Day High Trail Trek",
-        transitDetail: "Morning shuttle from Lijiang to Qiaotou trailhead; sleep at Tea Horse or Halfway Guesthouse along the High Trail.",
-        distanceKm: 95,
-        lodgingSolo: 18, lodgingPartner: 15,
-        svgType: "mountain",
-        summary: "Overnight Tea Horse / Halfway Guesthouse trek, 28 Bends & luggage forwarded to Tina's.",
-        wikiPhotos: ["Tiger_Leaping_Gorge", "Jinsha_River"],
-        experiences: [
-          "2-Day High Trail trek with luggage forwarded to Tina's Guesthouse",
-          "Climbing the famous 28 Bends above the roaring Jinsha River",
-          "Sunset balcony views at Tea Horse or Halfway Guesthouse",
-          "Optional descent to the Middle Gorge rock bridge"
-        ]
-      },
-      {
-        id: "shangrila", num: 6, phaseId: 2, name: "Shangri-La", region: "Yunnan Plateau (3,200m)",
+        id: "shangrila", num: 5, phaseId: 2, name: "Shangri-La", region: "Yunnan Plateau (3,200m)",
         lat: 27.8252, lng: 99.7064, labelPos: "top",
-        daysLabel: "Days 17–19 • 3d",
+        daysLabel: "Days 15–16 • 2d",
         tempPill: "18°C Alpine",
         climateNote: "18°C crisp Tibetan plateau at 3,200m — bring a warm fleece for nights.",
-        summerTip: "Take Day 17 easy to acclimatize to 3,200m elevation, hydrate well, and visit Songzanlin Monastery early morning when monks chant in the courtyard.",
+        summerTip: "Take Day 15 easy to get used to 3,200m and drink plenty of water. Visit Songzanlin Monastery early on Day 16, when monks chant in the courtyard.",
         categories: ["Temples & History", "Nature & Hikes"],
-        transitMode: "trek", transitIcon: "🚐", transitPill: "🚐 2.5h",
-        transitSummary: "🚐 2.5h Mountain Bus from Tina's Guesthouse (~$10)",
-        transitDetail: "Direct afternoon mountain bus from Tina's Guesthouse climbing up to the Tibetan plateau.",
-        distanceKm: 105,
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 1.3h",
+        transitSummary: "🚄 1.3h train from Lijiang (~$10)",
+        transitDetail: "A short train ride up to the Tibetan plateau. If you'd rather stop at Tiger Leaping Gorge, go by road instead.",
+        distanceKm: 140, legYuan: 70, localYuan: 110,
         lodgingSolo: 22, lodgingPartner: 19,
         svgType: "temple",
-        summary: "Songzanlin Tibetan Monastery, Dukezong Old Town & Giant Prayer Wheel, Napa Lake & Pudacuo.",
+        summary: "Songzanlin Tibetan Monastery, Dukezong Old Town & its giant prayer wheel, Napa Lake.",
         wikiPhotos: ["Songzanlin_Monastery", "Pudacuo_National_Park"],
         experiences: [
           "Songzanlin (Ganden Sumtseling) Tibetan Buddhist Monastery",
           "Spinning the giant golden prayer wheel in Dukezong Old Town",
-          "Cycling highland grasslands around Napa Lake",
-          "Alpine lakes, forests & yaks at Pudacuo National Park"
+          "Cycling highland grasslands around Napa Lake, or the alpine lakes at Pudacuo National Park"
         ]
       },
       {
-        id: "chengdu", num: 7, phaseId: 3, name: "Chengdu", region: "Sichuan",
-        lat: 30.5728, lng: 104.0668, labelPos: "left",
-        daysLabel: "Days 20–24 • 5d",
-        tempPill: "28°C Mild",
-        climateNote: "28°C mild/humid — shaded bamboo parks & teahouses keep afternoons cool.",
-        summerTip: "Arrive at the Giant Panda Base right when gates open at 7:30 AM—by 10:30 AM in summer, pandas retreat indoors to air-conditioned enclosures.",
-        categories: ["Cities", "Temples & History", "Nature & Hikes"],
-        transitMode: "flight", transitIcon: "✈️", transitPill: "✈️ 1.5h",
-        transitSummary: "✈️ 1.5h Flight #1 (via Diqing/Lijiang, ~$95)",
-        transitDetail: "Short mountain-barrier domestic flight saving 13+ hours of overland transit.",
-        distanceKm: 720,
-        lodgingSolo: 24, lodgingPartner: 21,
-        svgType: "city",
-        summary: "Giant Panda Base at 7:30 AM, People's Park bamboo teahouses, Wenshu Monastery & Sichuan opera.",
-        wikiPhotos: ["Giant_panda", "Wenshu_Monastery", "Jinli"],
-        spokeIds: ["leshan"],
-        experiences: [
-          "Giant Panda Research Base at 7:30 AM feeding time",
-          "Slow afternoon sipping jasmine tea in People's Park bamboo teahouses",
-          "Peaceful Ming-era Wenshu Monastery & vegetarian hall",
-          "Sichuan face-changing opera & authentic Chengdu hotpot"
-        ]
-      },
-      {
-        id: "chongqing", num: 8, phaseId: 3, name: "Chongqing", region: "Chongqing Municipality",
+        id: "chongqing", num: 6, phaseId: 3, name: "Chongqing", region: "Chongqing Municipality",
         lat: 29.5630, lng: 106.5516, labelPos: "bottom",
-        daysLabel: "Days 25–31 • 7d",
+        daysLabel: "Days 17–25 • 9d",
         tempPill: "36°C Hot",
         climateNote: "36°C July heat — slow mornings, shady afternoons and neon nights after 7 PM.",
-        summerTip: "Chongqing is famously a 'furnace city' in July—sleep in, stay in the shade by day, and save Hongya Cave and Raffles City for after sunset. Set an alarm only for the two day trips: both need a morning train.",
+        summerTip: "Chongqing is famously a 'furnace city' in July—sleep in, stay in the shade by day, and save Hongya Cave and Raffles City for after sunset. Only Wulong needs an alarm. Leave most of the other days unplanned.",
         categories: ["Cities"],
-        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 1.2h",
-        transitSummary: "🚄 1.2h HSR from Chengdu (~$22)",
-        transitDetail: "Frequent bullet trains zipping across the Sichuan Basin in just over an hour.",
-        distanceKm: 310,
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 12.5h",
+        transitSummary: "🚄 12.5h by rail via Kunming (~$93)",
+        transitDetail: "A full train day, changing in Kunming. No nonstop flight showed for Sat Jul 10 in December 2026, though Jul 11 and 12 had them. Check again by June, and take a nonstop at ¥900 ($134) or less. A new Chongqing–Kunming line, due in the first half of 2027, would shorten the train day.",
+        distanceKm: 1430, legYuan: 620, localYuan: 120,
         lodgingSolo: 24, lodgingPartner: 22,
         svgType: "city",
-        summary: "A relaxed night-owl week: Hongyadong neon, Liziba monorail & bomb-shelter hotpot, plus two easy train day trips to Wulong & Dazu.",
+        summary: "Your first hub: nine nights in one place, with real free days. Hongyadong neon, Liziba monorail, bomb-shelter hotpot & a day trip to Wulong.",
         wikiPhotos: ["Hongya_Cave", "Raffles_City_Chongqing", "Ciqikou,_Chongqing", "Chongqing_Rail_Transit"],
         spokeIds: ["wulong", "dazu"],
         experiences: [
@@ -856,67 +825,78 @@
           "Raffles City skybridge & night skyline where the two rivers meet",
           "Mala hotpot inside a converted wartime air-raid shelter",
           "Shibati's restored stairway lanes & Ciqikou Old Town teahouses",
-          "Shady hilltop paths & city views at Eling Park"
+          "Shady hilltop paths & city views at Eling Park",
+          "Free days: no plan, just stairs, noodles & teahouses"
+        ],
+        extras: [
+          { text: "Pandas at Chongqing Zoo, on metro Line 2, ¥25 ($4)", link: "https://anjiatravel.com/chongqing-zoo-pandas-guide" }
         ]
       },
       {
-        id: "zhangjiajie", num: 9, phaseId: 3, name: "Zhangjiajie", region: "Hunan",
+        id: "zhangjiajie", num: 7, phaseId: 3, name: "Zhangjiajie", region: "Hunan",
         lat: 29.3254, lng: 110.4342, labelPos: "right",
-        daysLabel: "Days 32–36 • 5d",
+        daysLabel: "Days 26–28 • 3d",
         tempPill: "34°C Humid",
         climateNote: "34°C humid & misty — mountain summits are 5–6°C cooler than the valley.",
-        summerTip: "Stay in Wulingyuan town (not Zhangjiajie city) for 3 nights so you can walk into the East Gate at 7:00 AM, and book Tianmen Mountain Route C tickets at least 7 days ahead. The long cable car (Lines A and B) is suspended.",
+        summerTip: "Sleep the first night in Zhangjiajie city and do Tianmen Mountain on Day 27, then move to Wulingyuan town and walk into the forest park's East Gate at 7:00 AM on Day 28. If the weather is bad, swap the two. Book Tianmen Route C at least 7 days ahead. The long cable car (Lines A and B) is suspended. Keep Day 29 clear for the afternoon train.",
         categories: ["Nature & Hikes"],
-        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2.5h",
-        transitSummary: "🚄 2.5h Direct HSR from Chongqing (~$35)",
-        transitDetail: "Direct High-Speed Rail from Chongqing straight to Zhangjiajie West.",
-        distanceKm: 390,
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2–3h",
+        transitSummary: "🚄 2–3h HSR from Chongqing East (~$30)",
+        transitDetail: "Direct high-speed rail to Zhangjiajie West, which is close to Tianmen Mountain. The forest park is another 30–70 minutes by road.",
+        distanceKm: 390, legYuan: 200, localYuan: 60,
         lodgingSolo: 24, lodgingPartner: 21,
         svgType: "mountain",
-        summary: "Yuanjiajie Avatar Hallelujah Mountain pillars, Bailong Elevator, Tianzi & Tianmen Mountain.",
+        summary: "Tianmen Mountain's 999 steps on one day, the Avatar pillars of the forest park on the next.",
         wikiPhotos: ["Zhangjiajie_National_Forest_Park", "Tianmen_Mountain", "Bailong_Elevator"],
         experiences: [
+          "Tianmen Mountain, a must-do on Day 27: Route C cable car, cliff walkways & the 999 steps to Heaven's Gate",
           "Yuanjiajie Avatar Hallelujah Mountain quartz-sandstone pillars",
           "Bailong cliffside glass elevator & Tianzi Mountain vistas",
-          "Shaded Golden Whip Stream canyon walk",
-          "Tianmen Mountain express cable car & 999 steps to Heaven's Gate"
+          "Shaded Golden Whip Stream canyon walk"
+        ],
+        extras: [
+          { text: "Grand Canyon zip line ¥50 ($7) or via ferrata ¥138 ($21), plus park entry from ¥53 ($8)", link: "https://hostedchina.com/blog/zhangjiajie-glass-bridge" },
+          { text: "Qixing Mountain cliff ladder, about ¥780 ($116) with entry, cable car & gear", link: "https://zhangjiajiehunan.com/qixing-mountain-sky-ladder" }
         ]
       },
       {
-        id: "xian", num: 10, phaseId: 4, name: "Xi'an", region: "Shaanxi",
+        id: "xian", num: 8, phaseId: 4, name: "Xi'an", region: "Shaanxi",
         lat: 34.3416, lng: 108.9398, labelPos: "left",
-        daysLabel: "Days 37–41 • 5d",
+        daysLabel: "Days 29–32 • 4d", trainNights: 1,
         tempPill: "33°C Warm",
         climateNote: "33°C warm & dry — save the Ming City Wall bike ride for sunset.",
-        summerTip: "Rent a bike on the Ming City Wall around 6:00 PM as temperatures drop and the red lanterns flicker on, then head straight into the Muslim Quarter for night street food.",
+        summerTip: "You step off the sleeper at about 6:15 AM on Day 30, so drop your bag and keep that day light. Give Day 31 to the Terracotta Warriors. Ride the Ming City Wall around 6:00 PM, then head into the Muslim Quarter for night street food.",
         categories: ["Temples & History", "Cities"],
-        transitMode: "flight", transitIcon: "✈️", transitPill: "✈️ 1.5h",
-        transitSummary: "✈️ 1.5h Domestic Flight #2 (~$95)",
-        transitDetail: "Direct flight DYG→XIY skips a ~10-hour mountain train haul for roughly the same fare.",
-        distanceKm: 615,
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🌙 Sleeper",
+        transitSummary: "🚄 Train to Chongqing + 🌙 8h sleeper (~$58)",
+        transitDetail: "On Day 29, take the ~3:54 PM train to Chongqing East and the metro to Chongqing West (allow 2.5 hours), then sleeper Z140 from 10:09 PM to 6:15 AM. It arrives at Xi'an East. The first of your four nights is on the train. Backup: one direct train a day, about 10h for ¥683 ($102).",
+        distanceKm: 1130, legYuan: 387, localYuan: 70,
         lodgingSolo: 25, lodgingPartner: 22,
         svgType: "temple",
-        summary: "Terracotta Warriors, cycling Ming City Wall at sunset, Giant Wild Goose Pagoda & Muslim Quarter.",
+        summary: "A full day for the Terracotta Warriors, the City Wall at sunset, Giant Wild Goose Pagoda & the Muslim Quarter.",
         wikiPhotos: ["Terracotta_Army", "Giant_Wild_Goose_Pagoda", "Fortifications_of_Xi'an"],
         experiences: [
-          "Terracotta Warriors pits of Emperor Qin Shi Huang",
+          "Terracotta Warriors pits of Emperor Qin Shi Huang, a full day",
           "Cycling the 14km Ming City Wall at sunset",
           "Tang-dynasty Giant Wild Goose Pagoda & night fountain plaza",
           "Great Mosque of Xi'an & Muslim Quarter hand-pulled noodles"
+        ],
+        extras: [
+          { text: "Huashan day trip, $62–78. The cliff plank walk has been closed since Sep 15, 2026, with no reopening date", link: "https://news.qq.com/rain/a/20260916A03PTQ00" }
         ]
       },
       {
-        id: "pingyao", num: 11, phaseId: 4, name: "Pingyao", region: "Shanxi",
+        id: "pingyao", num: 9, phaseId: 4, name: "Pingyao", region: "Shanxi",
         lat: 37.2020, lng: 112.1760, labelPos: "right",
-        daysLabel: "Days 42–43 • 2d",
+        daysLabel: "Days 33–34 • 2d",
         tempPill: "28°C Dry",
         climateNote: "28°C dry & pleasant — magical lantern-lit evenings inside the walls.",
         summerTip: "Book a traditional Ming/Qing courtyard guesthouse inside the pedestrian-only ancient walls so you can stroll the quiet cobblestone lanes before 8:00 AM.",
         categories: ["Temples & History"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 3h",
-        transitSummary: "🚄 3h HSR from Xi'an (~$24)",
+        transitSummary: "🚄 3h HSR from Xi'an (~$22)",
         transitDetail: "Direct High-Speed Rail northeast along the historic Shanxi corridor.",
-        distanceKm: 480,
+        distanceKm: 480, legYuan: 150, localYuan: 30,
         lodgingSolo: 22, lodgingPartner: 19,
         svgType: "temple",
         summary: "Ming/Qing walled ancient city, Rishengchang Exchange Shop, courtyards & Shuanglin Temple.",
@@ -929,17 +909,17 @@
         ]
       },
       {
-        id: "datong", num: 12, phaseId: 4, name: "Datong", region: "Shanxi Plateau",
+        id: "datong", num: 10, phaseId: 4, name: "Datong", region: "Shanxi Plateau",
         lat: 40.0768, lng: 113.3001, labelPos: "left",
-        daysLabel: "Days 44–46 • 3d",
+        daysLabel: "Days 35–38 • 4d",
         tempPill: "25°C Dry",
-        climateNote: "25°C dry & pleasant northern plateau — ideal late-summer sightseeing.",
-        summerTip: "Visit the Hanging Temple right at opening (8:00 AM) to avoid long queues on the narrow cliffside wooden walkways, then combine it with Yingxian Wooden Pagoda.",
+        climateNote: "25°C on the northern plateau — a cooler break before Beijing.",
+        summerTip: "Visit the Hanging Temple right at opening (8:00 AM) to avoid long queues on the narrow cliffside wooden walkways, then combine it with Yingxian Wooden Pagoda. Its climbing tickets for foreign passports are sold only on Trip.com, up to 7 days ahead.",
         categories: ["Temples & History", "Nature & Hikes"],
-        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2.5h",
-        transitSummary: "🚄 2.5h HSR from Pingyao (~$22)",
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 3h",
+        transitSummary: "🚄 3h HSR from Pingyao (~$20)",
         transitDetail: "High-Speed Rail north through Shanxi straight to Datong South.",
-        distanceKm: 390,
+        distanceKm: 390, legYuan: 135, localYuan: 200,
         lodgingSolo: 22, lodgingPartner: 20,
         svgType: "temple",
         summary: "Hanging Temple bolted to cliffs, Yungang Buddhist Grottoes (51,000 statues) & Huayan Monastery.",
@@ -952,17 +932,17 @@
         ]
       },
       {
-        id: "beijing", num: 13, phaseId: 4, name: "Beijing", region: "Beijing Municipality",
+        id: "beijing", num: 11, phaseId: 4, name: "Beijing", region: "Beijing Municipality",
         lat: 39.9042, lng: 116.4074, labelPos: "right",
-        daysLabel: "Days 47–53 • 7d",
-        tempPill: "30°C Summer",
-        climateNote: "30°C late-summer — clear skies for imperial palaces & Great Wall.",
+        daysLabel: "Days 39–44 • 6d",
+        tempPill: "31°C Humid",
+        climateNote: "31°C and humid — early August brings storms, so keep a spare day for the Great Wall.",
         summerTip: "Reserve Forbidden City tickets exactly 7 days in advance at 8:00 PM Beijing time, and climb Jingshan Park right after exiting the North Gate for the iconic golden-roof panorama.",
         categories: ["Cities", "Temples & History"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2h",
-        transitSummary: "🚄 2h HSR from Datong (~$24)",
-        transitDetail: "Fast 2-hour bullet train from Datong directly into Beijing North.",
-        distanceKm: 365,
+        transitSummary: "🚄 2h HSR from Datong (~$22)",
+        transitDetail: "Fast 2-hour bullet train from Datong into Beijing. You can't bring a drone into the city, even in your bag.",
+        distanceKm: 365, legYuan: 150, localYuan: 215,
         lodgingSolo: 30, lodgingPartner: 28,
         svgType: "temple",
         summary: "Forbidden City, Temple of Heaven, Lama Temple, Hutong alleys, Peking duck & Jinshanling Wall.",
@@ -976,26 +956,75 @@
         ]
       },
       {
-        id: "shanghai", num: 14, phaseId: 4, name: "Shanghai", region: "Shanghai Municipality",
+        id: "hangzhou", num: 12, phaseId: 5, name: "Hangzhou", region: "Zhejiang",
+        lat: 30.2741, lng: 120.1551, labelPos: "bottom",
+        daysLabel: "Days 45–48 • 4d",
+        tempPill: "34°C Hot",
+        climateNote: "34°C and humid — walk the lake early, and head for the tea hills or shade by midday.",
+        summerTip: "Walk or cycle West Lake's causeways around 6 AM or at dusk. Visit Lingyin Temple and the shaded Feilai Feng cliff grottoes in the morning, then follow the tea-field paths around Longjing Village.",
+        categories: ["Cities", "Nature & Hikes", "Temples & History"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 4.3–6h",
+        transitSummary: "🚄 4.3–6h HSR from Beijing (~$87)",
+        transitDetail: "A daytime high-speed train. An overnight train (¥491) would replace the last Beijing night and save about $43, but it may not run in summer 2027.",
+        distanceKm: 1280, legYuan: 580, localYuan: 60,
+        lodgingSolo: 32, lodgingPartner: 28, lodgingAssumed: true,
+        svgType: "water",
+        summary: "West Lake on foot, hill paths through Longjing tea fields, Lingyin Temple & the city's tech side.",
+        wikiPhotos: ["West_Lake", "Lingyin_Temple", "Hangzhou"],
+        experiences: [
+          "West Lake causeways, willow trees & pagodas at dawn or dusk",
+          "Ancient Lingyin Buddhist Temple & Feilai Feng cliff carvings",
+          "Walking the tea hills & fresh Dragon Well tea in Longjing Village",
+          "Hangzhou's tech side: the riverside towers & company campuses of Binjiang"
+        ]
+      },
+      {
+        id: "hongcun", num: 13, phaseId: 5, name: "Hongcun", region: "Huangshan, Anhui",
+        lat: 29.9050, lng: 117.9870, labelPos: "left",
+        daysLabel: "Day 49 • 1d",
+        tempPill: "32°C Humid",
+        climateNote: "32°C by day — the lanes are quiet and cooler early and late.",
+        summerTip: "Sleep inside the village. Most visitors leave by evening, so you get Moon Pond and South Lake to yourself at dusk and again at dawn.",
+        categories: ["Temples & History", "Nature & Hikes"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2.5h",
+        transitSummary: "🚄 2.5h train + bus from Hangzhou (~$19)",
+        transitDetail: "High-speed rail from Hangzhou West to Yixian East, then bus 10 to the village.",
+        distanceKm: 320, legYuan: 129, localYuan: 10,
+        lodgingSolo: 45, lodgingPartner: 23, lodgingAssumed: true,
+        svgType: "water",
+        summary: "One night in a 900-year-old Huizhou village of white walls, carved courtyards & reflecting ponds.",
+        wikiPhotos: ["Hongcun", "Xidi"],
+        experiences: [
+          "Moon Pond & South Lake reflections at dusk and dawn",
+          "White-walled Huizhou lanes & carved merchant courtyards",
+          "The stone water channels that run past every house"
+        ],
+        extras: [
+          { text: "Huangshan (Yellow Mountain), about ¥390 ($58) for entry, shuttles & a return cable car. With one night here it's a busy, tight day: you'd start at dawn on Day 50 and reach Shanghai late" }
+        ]
+      },
+      {
+        id: "shanghai", num: 14, phaseId: 5, name: "Shanghai", region: "Shanghai Municipality",
         lat: 31.2304, lng: 121.4737, labelPos: "right",
-        daysLabel: "Days 54–60 • 7d",
+        daysLabel: "Days 50–60 • 11d",
         tempPill: "31°C Humid",
         climateNote: "31°C vibrant coastal evenings — world-class dining finale before PVG flight home.",
-        summerTip: "Walk the leafy Former French Concession in the morning shade, explore the air-conditioned Shanghai Museum midday, and hit the Bund at 7:00 PM when Pudong's towers illuminate.",
+        summerTip: "Walk the leafy Former French Concession in the morning shade, explore the air-conditioned Shanghai Museum midday, and hit the Bund at 7:00 PM when Pudong's towers illuminate. On Day 60, take a taxi to Pudong (about ¥230): the first metro and maglev are too late for an 8:35 AM flight.",
         categories: ["Cities", "Temples & History"],
-        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 4.5h",
-        transitSummary: "🚄 4.5h Fuxing HSR from Beijing (~$85)",
-        transitDetail: "Flagship 350 km/h Fuxing bullet train south to Shanghai, followed by your open-jaw flight home from PVG.",
-        distanceKm: 1318,
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 5h",
+        transitSummary: "🚄 5h coach + train from Hongcun (~$36)",
+        transitDetail: "Coach from Hongcun to Huangshan North, then high-speed rail to Shanghai. You fly home from Pudong (PVG) on Day 60.",
+        distanceKm: 480, legYuan: 242, localYuan: 420,
         lodgingSolo: 32, lodgingPartner: 29,
         svgType: "city",
-        summary: "The Bund skyline vs. Pudong, French Concession, Yu Garden, Shanghai Museum + Suzhou & Hangzhou.",
+        summary: "Your second hub: ten nights with real free days. The Bund, French Concession, Shanghai Museum & one long day in Suzhou.",
         wikiPhotos: ["The_Bund", "Yu_Garden", "Pudong"],
-        spokeIds: ["suzhou", "hangzhou"],
+        spokeIds: ["suzhou"],
         experiences: [
           "The Bund Art Deco promenade facing the futuristic Pudong skyline",
           "French Concession tree-lined streets, cafés & historic lanes",
           "Ming-era Yu Garden & Shanghai Museum",
+          "Free days: neighborhoods, food & nothing booked",
           "Open-jaw flight home from Shanghai Pudong (PVG)"
         ]
       }
@@ -1003,20 +1032,18 @@
 
     const SPOKES = [
       {
-        id: "leshan", parentId: "chengdu", name: "Leshan Giant Buddha", region: "Sichuan Day-Trip Spoke",
-        lat: 29.5446, lng: 103.7734, labelPos: "left",
-        daysLabel: "Day Trip from Chengdu",
-        climateNote: "Warm river valley — go early to beat stair queues.",
-        summerTip: "Take the 30-minute river boat cruise first for the full head-to-toe view, or arrive before 9:00 AM if you want to walk the cliffside stairs down to the Buddha's feet.",
-        transitSummary: "🚄 45m HSR day trip (~$8 each way)",
-        transitDetail: "Easy 45-minute High-Speed Rail south from Chengdu East to Leshan Station.",
-        lodgingSolo: 24, lodgingPartner: 21,
-        svgType: "temple",
-        wikiPhotos: ["Leshan_Giant_Buddha"],
+        id: "tlg", parentId: "lijiang", optional: true, name: "Tiger Leaping Gorge", region: "Between Lijiang & Shangri-La",
+        lat: 27.1856, lng: 100.1167, labelPos: "left",
+        daysLabel: "Optional Stop on Day 15",
+        climateNote: "Cool and wet in July — rain can close it at short notice.",
+        summerTip: "This is a two-hour look at the river, not a hike. The high trail is officially closed, and so are the middle and lower gorge. About 400 steps lead down to the platforms, with a paid escalator if you'd rather ride.",
+        transitSummary: "🚐 About 2h by road from Lijiang (not in the budget)",
+        transitDetail: "Swap the Lijiang–Shangri-La train for a car or bus that waits at the upper gorge viewing area (上虎跳). Entry is ¥45 ($7). Check for closures that morning.",
+        lodgingSolo: 21, lodgingPartner: 19,
+        svgType: "mountain",
+        wikiPhotos: ["Tiger_Leaping_Gorge", "Jinsha_River"],
         experiences: [
-          "71-meter cliff-carved Tang-dynasty Maitreya Buddha",
-          "Cliffside plank stairs & Lingyun Temple complex",
-          "Scenic river boat panoramic view at the three-river confluence"
+          "Upper gorge platforms beside the narrowest, loudest stretch of the Jinsha River"
         ]
       },
       {
@@ -1026,22 +1053,22 @@
         climateNote: "Cooler, shaded karst canyons — a break from the city heat.",
         summerTip: "Take a train between 7 and 8:30 AM, since late-morning trains leave too little time. Carry water and wear grippy shoes: there's an uphill walk out of the bridges, and the shuttles wind down around 5:00 PM.",
         transitSummary: "🚄 35–51m HSR day trip (~$11 each way)",
-        transitDetail: "High-Speed Rail from Chongqing East to Wulong South, then a ~50-minute shuttle (~$2) to the visitor centre. About $65 for the day with entry to the bridges and the gorge.",
+        transitDetail: "High-Speed Rail from Chongqing East to Wulong South, then a ~50-minute shuttle (~$2) to the visitor centre. About $50 for the day with entry to the bridges. Longshuixia Gorge is another ¥105 ($16), and isn't in the budget.",
         lodgingSolo: 24, lodgingPartner: 22,
         svgType: "mountain",
         wikiPhotos: ["Three_Natural_Bridges"],
         experiences: [
           "Three Natural Bridges: giant limestone arches over a green canyon",
           "Tianlong cliff lift down to the canyon floor",
-          "Longshuixia Gorge's narrow slot canyon & waterfalls"
+          "Optional: Longshuixia Gorge's narrow slot canyon & waterfalls"
         ]
       },
       {
-        id: "dazu", parentId: "chongqing", name: "Dazu Rock Carvings", region: "Chongqing Day-Trip Spoke",
+        id: "dazu", parentId: "chongqing", optional: true, name: "Dazu Rock Carvings", region: "Chongqing Day-Trip Spoke",
         lat: 29.7486, lng: 105.7922, labelPos: "top",
         daysLabel: "Day Trip from Chongqing",
         climateNote: "Warm hillside grottoes — arrive in the morning, before the heat builds.",
-        summerTip: "Bring your passport and buy your ticket at the staffed visitor centre counter before 4:00 PM. Only a few trains a day stop at Dazu South, so book both directions first.",
+        summerTip: "Go only if you have a day to spare. Bring your passport and buy your ticket at the staffed visitor centre counter before 4:00 PM. Only a few trains a day stop at Dazu South, so book both directions first.",
         transitSummary: "🚄 20–40m HSR day trip (~$6 each way)",
         transitDetail: "High-Speed Rail to Dazu South, usually from Chongqing West or North, then about an hour by local bus or taxi to Baodingshan. About $35 for the day by bus, with entry and the park shuttle.",
         lodgingSolo: 24, lodgingPartner: 22,
@@ -1073,35 +1100,19 @@
       {
         id: "suzhou", parentId: "shanghai", name: "Suzhou", region: "Jiangsu Day-Trip Spoke",
         lat: 31.2989, lng: 120.5853, labelPos: "left",
-        daysLabel: "Day Trip from Shanghai",
-        climateNote: "Warm Jiangnan canals — shaded classical gardens.",
-        summerTip: "Book Humble Administrator's Garden for the 7:30 AM slot to enjoy lotus ponds in peace before midday tour groups arrive.",
-        transitSummary: "🚄 30m HSR day trip (~$6 each way)",
-        transitDetail: "Ultra-frequent 30-minute High-Speed Rail from Shanghai Hongqiao or Shanghai Station.",
+        daysLabel: "Day Trip on Day 55 (Tue Aug 17)",
+        climateNote: "Hot Jiangnan canals — gardens by day, lantern-lit streets by night.",
+        summerTip: "One long day that ends late. Garden at 9:15 AM (¥80), then the museum: it's free, but book ahead, and it's closed on Mondays. Pingjiang Road in the afternoon, with canal boats (¥40) until 5:30 PM. Shantang Street in the evening, with night boats (¥50) until 8:50 PM. Backup days: Aug 18 or 19.",
+        transitSummary: "🚄 About 30m HSR day trip (~$6 each way)",
+        transitDetail: "Out on the 8:05 AM train, back on the 9:59 PM, which arrives at 10:31 PM. The last useful trains leave at 10:44 and 10:53 PM. These times are from the December 2026 timetable, so recheck them around Aug 2.",
         lodgingSolo: 32, lodgingPartner: 29,
         svgType: "water",
         wikiPhotos: ["Humble_Administrator's_Garden"],
         experiences: [
           "UNESCO Humble Administrator's Classical Scholar Garden",
           "Stone bridges, tea houses & canals of Pingjiang Road",
+          "Shantang Street's lanterns & a night boat ride",
           "Suzhou Museum designed by I.M. Pei"
-        ]
-      },
-      {
-        id: "hangzhou", parentId: "shanghai", name: "Hangzhou", region: "Zhejiang Day-Trip Spoke",
-        lat: 30.2741, lng: 120.1551, labelPos: "bottom",
-        daysLabel: "Day Trip from Shanghai",
-        climateNote: "Warm lakefront — magical in early morning mist.",
-        summerTip: "Visit Lingyin Temple and the shaded Feilai Feng cliff grottoes first in the morning, then rent a bike along West Lake's Su Causeway at golden hour.",
-        transitSummary: "🚄 1h HSR day trip (~$11 each way)",
-        transitDetail: "Frequent 45–60 minute High-Speed Rail from Shanghai Hongqiao to Hangzhou East.",
-        lodgingSolo: 32, lodgingPartner: 29,
-        svgType: "water",
-        wikiPhotos: ["West_Lake"],
-        experiences: [
-          "Misty West Lake causeways, willow trees & pagodas",
-          "Ancient Lingyin Buddhist Temple & Feilai Feng cliff carvings",
-          "Fresh Dragon Well green tea in Longjing Village hills"
         ]
       }
     ];
@@ -1120,21 +1131,18 @@
       { id: "guilin", status: "unknown", official: true,
         note: "No permanent ban found, but the city banned all drones, including in Yangshuo, from Dec 20 to 30, 2026. Check for new notices before you fly.",
         source: ["Guilin city notice", "https://epaper.guilinlife.com/glrbh5/glrb/20261218/Articel02007NR.htm"] },
-      { id: "dali", status: "partial", official: false,
-        note: "Dali Old Town, the Three Pagodas, the water off Shuanglang and the airport area are reported as no-fly.",
-        source: ["Anxinfei drone site", "http://www.anxinfei.com/news/zhishi/9638.html"] },
+      { id: "guangzhou", status: "partial", official: true,
+        note: "Canton Tower and the city core are strictly controlled, so you can't fly there without approval. Event areas, stations and major monuments are restricted too.",
+        source: ["Haizhu District government, Guangzhou", "https://www.haizhu.gov.cn/hzdt/ztlm/dkjj/aqjy/kpzn/content/post_10678863.html"] },
       { id: "lijiang", status: "partial", official: false,
         note: "Lijiang Old Town, Black Dragon Pool, part of Jade Dragon Snow Mountain and the airport area are reported as no-fly.",
         source: ["Anxinfei drone site", "http://www.anxinfei.com/news/zhishi/9638.html"] },
-      { id: "tlg", status: "unknown", official: true,
-        note: "No drone rule found for the gorge itself. Ask the scenic area before flying.",
-        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
+      { id: "tlg", status: "partial", official: true,
+        note: "Low-altitude flying without approval is banned in the closed parts of the reserve, which include the high trail and the middle and lower gorge. No rule was found for the upper viewing area, so ask the staff.",
+        source: ["Shangri-La city government", "https://www.xianggelila.gov.cn/zwxx/tzgg/202602/20260210_238273.html"] },
       { id: "shangrila", status: "unknown", official: true,
         note: "No rule found for Songzanlin Monastery, Napa Lake or Pudacuo. Major protected monuments are controlled airspace, so ask before flying near the monastery.",
         source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
-      { id: "chengdu", status: "partial", official: true,
-        note: "The Panda Base bans bringing or flying a drone. No rule was found for the rest of the city.",
-        source: ["Chengdu Panda Base", "https://www.panda.org.cn/cn/service/notice"] },
       { id: "chongqing", status: "partial", official: true,
         note: "The city publishes a list of no-fly areas. Check it before flying near the rivers or Hongyadong.",
         source: ["Chongqing city government", "https://www.cq.gov.cn/ywdt/jrcq/202501/t20250127_14243613.html"] },
@@ -1151,14 +1159,11 @@
         note: "Datong is inside the 300 km no-fly zone around Beijing. Leisure flights there aren't normally approved.",
         source: ["General aviation news on NetEase", "https://c.m.163.com/news/a/L7BTMS620515AQGM.html"] },
       { id: "beijing", status: "banned", official: true,
-        note: "You can't fly, keep or bring a drone or its main parts anywhere in Beijing, even if you're only changing trains. Police can take it and fine you 500 to 5,000 yuan.",
+        note: "You can't fly, keep or bring a drone or its main parts anywhere in Beijing, even if you're only changing trains. Police can take it and fine you 500 to 5,000 yuan. This route enters Beijing on Day 39, so a drone can't stay in your bag that long.",
         source: ["Beijing drone regulation", "https://www.bjrd.gov.cn/zyfb/202609/t20260913_4861581.html"] },
       { id: "shanghai", status: "permission", official: true,
         note: "Everything inside the Outer Ring, including the Bund, needs approval, requested by noon the day before. The city's system only takes Chinese phone numbers.",
         source: ["Shanghai city government", "http://www.shanghai.gov.cn/spjd/20260615/9d198772758a497bafbfc815aabdc381.html"] },
-      { id: "leshan", status: "unknown", official: true,
-        note: "No rule found for the Giant Buddha. Major protected monuments are controlled airspace, so assume it needs permission.",
-        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
       { id: "wulong", status: "unknown", official: true,
         note: "No rule found for the Three Natural Bridges. Ask the scenic area before flying.",
         source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
@@ -1173,7 +1178,10 @@
         source: ["Suzhou city notice", "https://www.suzhou.gov.cn/szsrmzf/mszx/202606/58b981d7ee6841a7bd3eee06926a1e61.shtml"] },
       { id: "hangzhou", status: "permission", official: false,
         note: "West Lake is a controlled no-fly area. Police seized a drone there in April 2026.",
-        source: ["Hangzhou news site", "https://ori.hangzhou.com.cn/ornews/content/2026-04/29/content_9214764.htm"] }
+        source: ["Hangzhou news site", "https://ori.hangzhou.com.cn/ornews/content/2026-04/29/content_9214764.htm"] },
+      { id: "hongcun", status: "permission", official: true,
+        note: "You can't fly over the heritage area of Hongcun or nearby Xidi without permission from the local heritage office.",
+        source: ["Yixian county government", "https://www.yixian.gov.cn/zwgk/public/6615899/11685951.html"] }
     ];
     const droneRule = (id) => DRONE_RULES.find((d) => d.id === id);
     const droneBadge = (id, side = "") => {
@@ -1455,9 +1463,6 @@
           coords = createCurvedArc(p1, p2, 0.24, 36);
           style = { color: "#2563EB", weight: 3, opacity: 0.92, dashArray: "8, 8" };
           midClass = "mode-flight";
-        } else if (to.transitMode === "trek") {
-          style = { color: "#059669", weight: 3.5, opacity: 0.94 };
-          midClass = "mode-trek";
         }
 
         const line = L.polyline(coords, style).addTo(map);
@@ -1557,7 +1562,7 @@
 
     /**
      * =========================================================================
-     * 6. SIDEBAR ITINERARY RENDERING (4 PHASES + NESTED SPOKE CHIPS)
+     * 6. SIDEBAR ITINERARY RENDERING (5 PHASES + NESTED SPOKE CHIPS)
      * =========================================================================
      */
     function renderItinerary() {
@@ -1574,7 +1579,7 @@
             const spokeNames = (stop.spokeIds || []).map(sid => findItemById(sid)?.name || "").join(" ");
             const haystack = [
               stop.name, stop.region, stop.summary, stop.transitSummary,
-              stop.climateNote, spokeNames, ...stop.experiences
+              stop.climateNote, spokeNames, ...stop.experiences, ...(stop.extras || []).map(x => x.text)
             ].join(" ").toLowerCase();
             return haystack.includes(q);
           }
@@ -1608,7 +1613,7 @@
           <div class="text-center py-10 px-4">
             <div class="text-3xl mb-2">🗺️</div>
             <p class="text-sm font-semibold text-stone-700">No stops match "${state.searchQuery}"</p>
-            <p class="text-xs text-stone-400 mt-1">Try searching "Great Wall", "Avatar", "Panda", or "Grottoes".</p>
+            <p class="text-xs text-stone-400 mt-1">Try searching "Great Wall", "Avatar", "Dim sum", or "Grottoes".</p>
           </div>
         `;
       }
@@ -1636,7 +1641,7 @@
                 : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300/80'
             }"
           >
-            <span>📍</span><span>${sp.name}</span>
+            <span>📍</span><span>${sp.name}${sp.optional ? " (optional)" : ""}</span>
           </button>
         `;
       }).join("");
@@ -1678,7 +1683,6 @@
                 </span>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                   stop.transitMode === 'flight' ? 'bg-blue-100 text-blue-800'
-                  : stop.transitMode === 'trek' ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-red-50 text-red-700'
                 }">
                   ${stop.transitPill}
@@ -1748,10 +1752,12 @@
 
     function openDetailDrawer(item) {
       document.getElementById("detailDrawer").classList.remove("drawer-hidden");
+      // On phones the itinerary sheet would cover the drawer, so tuck it away. No effect on desktop.
+      document.getElementById("sidebar").classList.add("mobile-collapsed");
       const isSpoke = !!item.parentId;
       const phase = !isSpoke ? PHASES.find(p => p.id === item.phaseId) : null;
 
-      document.getElementById("detailStopBadge").textContent = isSpoke ? "Day-Trip Spoke" : `Stop ${item.num} of 14`;
+      document.getElementById("detailStopBadge").textContent = isSpoke ? (item.optional ? "Optional Spoke" : "Day-Trip Spoke") : `Stop ${item.num} of ${STOPS.length}`;
       document.getElementById("detailClimateBadge").textContent = isSpoke ? item.region : item.tempPill;
       document.getElementById("detailPhaseName").textContent = isSpoke ? `Spoke from ${findItemById(item.parentId).name}` : phase.title;
       document.getElementById("detailTitle").textContent = item.name;
@@ -1798,7 +1804,7 @@
           return `
             <button onclick="selectStop('${sp.id}')" class="w-full text-left bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-xl px-3 py-2 flex items-center justify-between transition">
               <div>
-                <div class="text-xs font-bold text-amber-950">${sp.name}</div>
+                <div class="text-xs font-bold text-amber-950">${sp.name}${sp.optional ? " (optional)" : ""}</div>
                 <div class="text-[11px] text-amber-800">${sp.transitSummary}</div>
               </div>
               <span class="text-xs font-bold text-amber-700">View →</span>
@@ -1829,6 +1835,15 @@
           </label>
         `;
       }).join("");
+
+      // Optional extras, priced but not budgeted
+      const extras = item.extras || [];
+      document.getElementById("detailExtrasSection").classList.toggle("hidden", extras.length === 0);
+      document.getElementById("detailExtras").innerHTML = extras.map(({ text, link }) => `
+        <li class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/60 text-xs font-medium text-stone-800 leading-snug">
+          ${text}.${link ? ` <a href="${link}" target="_blank" rel="noopener" class="font-semibold text-stone-700 underline">Source</a>` : ""}
+        </li>
+      `).join("");
 
       // Prev / Next Stop buttons
       const prevBtn = document.getElementById("prevStopBtn");
@@ -1903,12 +1918,13 @@
       const cost = state.budgetMode === "solo" ? item.lodgingSolo : item.lodgingPartner;
       document.getElementById("detailNightlyCost").textContent = `~$${cost}/nt`;
       document.getElementById("detailCostModeLabel").textContent =
-        state.budgetMode === "solo" ? "Solo Hostel / Guesthouse Mix" : "Partner Split (3–4★ Hotel per person)";
+        (state.budgetMode === "solo" ? "Solo Hostel / Guesthouse Mix" : "Partner Split (3–4★ Hotel per person)")
+        + (item.lodgingAssumed ? ". Assumed, not checked yet" : "");
     }
 
     /**
      * =========================================================================
-     * 8. SOLO MIX ($5,155) VS. PARTNER SPLIT ($4,993) BUDGET CALCULATOR
+     * 8. SOLO MIX ($5,431) VS. PARTNER SPLIT ($5,251) BUDGET CALCULATOR
      * =========================================================================
      */
     function updateBudgetUI() {
@@ -1921,24 +1937,33 @@
         : "px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition";
 
       const cap = 5100;
-      // Flights $1,285 + Visa $140 + Food $960 ($16 x 60 days) + Domestic $696 + Attractions $440
-      // + Wulong & Dazu day trips $100 = $3,621
-      const base = 1285 + 140 + 960 + 696 + 440 + 100;
-      // Each hub's nightly rate x its nights. The last day is the flight home, so it has no night.
+      const usd = (yuan) => Math.round(yuan / 6.7);
+      // Each stop holds the fare to reach it and the cost of getting around it, in yuan.
+      const transport = usd(STOPS.reduce((sum, stop) => sum + (stop.legYuan || 0), 0)); // $641
+      const local = usd(STOPS.reduce((sum, stop) => sum + stop.localYuan, 0)); // $268
+      // Flights $1,285 + Visa $140 + Food $960 ($16 x 60 days) + Attractions $440 + Wulong & Dazu $85
+      const base = 1285 + 140 + 960 + 440 + 85 + transport + local; // $3,819
+      // Each hub's nightly rate x its nights, leaving out nights on a train.
+      // The last day is the flight home, so it has no night.
       const lodging = STOPS.reduce((sum, stop, i) => {
         const days = +stop.daysLabel.match(/• (\d+)d/)[1];
-        const nights = i === STOPS.length - 1 ? days - 1 : days;
+        const nights = days - (i === STOPS.length - 1 ? 1 : 0) - (stop.trainNights || 0);
         return sum + nights * (isSolo ? stop.lodgingSolo : stop.lodgingPartner);
-      }, 0); // $1,534 Solo | $1,372 Partner
-      const total = base + lodging; // $5,155 Solo | $4,993 Partner
+      }, 0); // $1,612 Solo | $1,432 Partner
+      const total = base + lodging; // $5,431 Solo | $5,251 Partner
       const over = total > cap;
       const pct = Math.min(100, Math.round((total / cap) * 100));
 
       document.getElementById("budgetPillTotal").textContent = `$${total.toLocaleString()}`;
+      document.getElementById("toggleBudgetBtn").className = `text-xs font-bold px-2.5 py-1.5 rounded-full border transition flex items-center gap-1 ${over
+        ? "bg-red-50 text-red-700 hover:bg-red-100 border-red-200"
+        : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200"}`;
       document.getElementById("lodgingLabel").textContent = isSolo
-        ? "Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)"
-        : "Lodging (Split 3–4★ Hotels & Courtyards, 59 nts)";
+        ? "Lodging (Hostels + Private Yunnan/Shanxi, 58 nts)"
+        : "Lodging (Split 3–4★ Hotels & Courtyards, 58 nts)";
       document.getElementById("lodgingCost").textContent = `$${lodging.toLocaleString()}`;
+      document.getElementById("transportCost").textContent = `$${transport.toLocaleString()}`;
+      document.getElementById("localCost").textContent = `$${local.toLocaleString()}`;
       const totalValue = document.getElementById("budgetTotalValue");
       totalValue.textContent = `$${total.toLocaleString()} / $${cap.toLocaleString()}`;
       totalValue.className = `${over ? "text-red-700" : "text-emerald-700"} text-sm`;
@@ -1949,8 +1974,8 @@
       statusText.textContent = `$${Math.abs(cap - total).toLocaleString()} ${over ? "over" : "under"} $${cap.toLocaleString()}`;
       statusText.className = over ? "text-red-700" : "";
       document.getElementById("budgetNote").textContent = isSolo
-        ? "Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms across 59 nights."
-        : "Partner Split: splits 3–4★ Chinese hotels & boutique courtyards across 59 nights.";
+        ? "Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms for 58 nights, plus one on a sleeper train."
+        : "Partner Split: splits 3–4★ Chinese hotels & boutique courtyards for 58 nights, plus one on a sleeper train.";
 
       if (state.activeId) updateDetailCostDisplay(findItemById(state.activeId));
     }
@@ -1985,7 +2010,7 @@
 
       document.getElementById("hudDistanceKm").textContent = `${cumKm.toLocaleString()} km`;
       document.getElementById("hudDistanceMi").textContent = `${cumMi.toLocaleString()} mi`;
-      document.getElementById("hudTourLegLabel").textContent = `Stop ${stop.num}/14`;
+      document.getElementById("hudTourLegLabel").textContent = `Stop ${stop.num}/${STOPS.length}`;
 
       document.getElementById("tourBannerIcon").textContent = stop.transitIcon;
       document.getElementById("tourBannerTitle").textContent = `Stop ${stop.num}: ${stop.name} (${stop.daysLabel})`;
@@ -2025,8 +2050,9 @@
       document.getElementById("tourBtnIcon").textContent = "▶";
       document.getElementById("tourBtnText").textContent = "Tour Route";
       document.getElementById("tourBanner").classList.add("hidden");
-      document.getElementById("hudDistanceKm").textContent = "~7,840 km";
-      document.getElementById("hudDistanceMi").textContent = "4,870 mi";
+      const km = STOPS.reduce((sum, stop) => sum + stop.distanceKm, 0);
+      document.getElementById("hudDistanceKm").textContent = `~${km.toLocaleString()} km`;
+      document.getElementById("hudDistanceMi").textContent = `${Math.round(km * 0.621371).toLocaleString()} mi`;
       document.getElementById("hudTourLegLabel").textContent = "HKG → PVG";
     }
 
