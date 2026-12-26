@@ -222,14 +222,16 @@ test("flights, day trips and timed tickets follow the stays", () => {
   mentions("t-fly1", day("lijiang"));
   mentions("t-fly2", day("chongqing"));
   mentions("t-gorge", day("shangrila"));
-  mentions("a-jade", day("lijiang", 2));
+  mentions("a-jade", day("lijiang", 3));
+  mentions("t-wulong", "Tue Jul 13");
+  mentions("t-wall", "Wed Aug 4");
   mentions("a-park", day("zhangjiajie", 2));
   mentions("a-terracotta", day("xian", 2));
   mentions("a-yungang", day("datong", 1));
   mentions("a-hanging", day("datong", 2));
   for (const id of ["t-wulong", "t-dazu"]) assert.ok(find(tasks, id).by < T.addDays(start, stay("chongqing").to), id);
   // Tickets that open seven days ahead.
-  assert.equal(find(tasks, "a-jade").by, "2027-06-28");
+  assert.equal(find(tasks, "a-jade").by, "2027-06-29");
   assert.equal(find(tasks, "a-hanging").by, "2027-07-23");
   assert.ok(find(tasks, "a-yungang").by <= "2027-07-22");
 });
@@ -280,6 +282,78 @@ test("the backup train to Lijiang has its own booking day, outside the budgeted 
   assert.ok(!T.RAIL.some((r) => r.id === "lijiang"));
 });
 
+test("rest days are the agreed ones, and never clash with a plan or a move", () => {
+  const dates = (start) => T.restDays(start).map((r) => r.date);
+  assert.deepEqual(dates("2027-06-23"), ["2027-06-25", "2027-07-02", "2027-07-04", "2027-07-07", "2027-07-11",
+    "2027-07-15", "2027-07-18", "2027-07-23", "2027-07-25", "2027-07-31", "2027-08-05", "2027-08-10",
+    "2027-08-13", "2027-08-16", "2027-08-18", "2027-08-21"]);
+  const note = (date) => T.restDays("2027-06-23").find((r) => r.date === date).note || "";
+  for (const date of ["2027-07-02", "2027-07-07", "2027-08-10"]) assert.match(note(date), /laundry/i, date);
+  assert.match(note("2027-07-23"), /sleep.*evening stroll/i);
+  assert.match(note("2027-08-21"), /pack.*early night/i);
+  assert.match(note("2027-08-18"), /Aug 17/);
+
+  for (let s = T.MIN_START; s <= T.MAX_START; s = T.addDays(s, 1)) {
+    const rest = dates(s), plans = Object.values(T.plannedDays(s));
+    assert.equal(new Set(rest).size, 16, s);
+    for (const day of plans) assert.ok(!rest.includes(day), `${s}: plan on rest day ${day}`);
+    assert.equal(new Set(plans).size, plans.length, `${s}: two plans on one day`);
+    // The swap note only offers a day Suzhou can really move to.
+    const swap = T.restDays(s).find((r) => /Suzhou slips/.test(r.note || ""));
+    if (swap) assert.ok(T.suzhouDays(s).includes(swap.date), `${s}: Suzhou can't be on ${swap.date}`);
+    // You move on the day a stay starts.
+    for (const stay of T.STAYS) for (const day of [...rest, ...plans]) assert.notEqual(day, T.addDays(s, stay.from), `${s}: ${stay.id}`);
+  }
+});
+
+test("the day-by-day plan has the agreed dates", () => {
+  assert.deepEqual(T.plannedDays("2027-06-23"), {
+    jade: "2027-07-06", wulong: "2027-07-13", tianmen: "2027-07-20", park: "2027-07-21", terracotta: "2027-07-24",
+    yungang: "2027-07-29", hanging: "2027-07-30", forbidden: "2027-08-03", wall: "2027-08-04", suzhou: "2027-08-17"
+  });
+});
+
+test("the map takes its rest days from the timeline's list", () => {
+  assert.match(html, /<script src="timeline-tasks\.js"><\/script>/);
+  assert.match(html, /Timeline\.restDays\(/);
+  assert.match(page, /T\.restDays\(/);
+  // Every rest day belongs to exactly one stop.
+  for (const rest of T.restDays("2027-06-23")) assert.ok(STOPS.some((s) => s.id === rest.stay), rest.date);
+});
+
+test("dates written into the map's text match the plan", () => {
+  const text = (id) => JSON.stringify([...STOPS, ...SPOKES].find((s) => s.id === id));
+  const plan = T.plannedDays("2027-06-23");
+  const tripDay = (date) => (new Date(date) - new Date("2027-06-23")) / 864e5;
+  for (const [id, key] of [["lijiang", "jade"], ["wulong", "wulong"], ["zhangjiajie", "tianmen"], ["zhangjiajie", "park"],
+    ["xian", "terracotta"], ["jinshanling", "wall"], ["suzhou", "suzhou"]]) assert.ok(text(id).includes(`Day ${tripDay(plan[key])}`), key);
+});
+
+test("the Jul 10 flight is on sale, but rail stays the budgeted plan", () => {
+  const all = html + page + JSON.stringify(T.buildTasks("2027-06-23"));
+  assert.doesNotMatch(all, /No nonstop|but not Jul 10|Jul 11 and 12/i);
+  const stop = STOPS.find((s) => s.id === "chongqing"), task = find(T.buildTasks("2027-06-23"), "t-fly2");
+  assert.equal(stop.transitMode, "rail");
+  assert.equal(stop.legYuan, 620);
+  for (const text of [stop.transitDetail, task.note]) { assert.match(text, /\$223/); assert.match(text, /¥900/); }
+  assert.match(task.title, /Sat Jul 10/);
+});
+
+test("the hot cities say when to stay indoors", () => {
+  for (const id of ["chongqing", "xian", "hangzhou", "shanghai"]) assert.match(STOPS.find((s) => s.id === id).summerTip, /indoors from about 12 to 4/, id);
+});
+
+test("comfort upgrades are listed with a total, and aren't in the budget", () => {
+  const list = page.match(/<h2>Comfort upgrades<\/h2>([\s\S]*?)<\/section>/)[1];
+  const prices = [...list.matchAll(/<li>[^<]*?about \$(\d+)/g)].map((m) => +m[1]);
+  // Soft berth ¥274 against ¥178; Xi'an's room rate; a ¥900 flight against ¥620 by rail; a heat allowance.
+  assert.deepEqual(prices, [usd(274 - 178), STOPS.find((s) => s.id === "xian").lodgingSolo, usd(900 - 620), 50]);
+  assert.ok(list.includes(`$${(5431 + prices.reduce((a, b) => a + b, 0)).toLocaleString("en-US")}`));
+  assert.match(list, /None of these are in the total/);
+  assert.match(list, /\$54[\s\S]*\$144/);
+  assert.match(page, /Shanghai, about \$100/);
+});
+
 test("optional extras have a price, and links are secure", () => {
   const extras = STOPS.flatMap((s) => s.extras || []);
   assert.ok(extras.length >= 5);
@@ -318,4 +392,13 @@ test("the map warns that drones can't be carried into Beijing", () => {
   const day = `Day ${T.STAYS.find((s) => s.id === "beijing").from}`;
   assert.ok(beijing.note.includes(day));
   assert.match(html, new RegExp(`id="droneLegend"[\\s\\S]{0,1600}${day}`));
+});
+
+test("the upgrades have no fixed trip dates, since the start date can move", () => {
+  const section = page.match(/<h2>Comfort upgrades<\/h2>[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(section.replace(/<span data-day="\d+">[^<]*<\/span>/g, ""), /\b(Jun|Jul|Aug) \d/);
+  const [, day, text] = section.match(/<span data-day="(\d+)">([^<]*)<\/span>/);
+  assert.equal(+day, T.STAYS.find((s) => s.id === "xian").from);
+  assert.equal(text, T.fmtDay(T.addDays("2027-06-23", +day)));
+  assert.match(page, /querySelectorAll\("\[data-day\]"\)/);
 });

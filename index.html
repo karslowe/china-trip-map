@@ -595,6 +595,7 @@
         <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3">
           <div class="text-[10px] uppercase tracking-wider font-bold text-amber-900 mb-1">☀️ Insider Summer Tip</div>
           <p id="detailSummerTip" class="text-xs text-amber-950/90 leading-relaxed"></p>
+          <p id="detailRestDays" class="hidden text-xs text-amber-950/90 leading-relaxed mt-1.5"></p>
         </div>
 
         <!-- Drone Rules -->
@@ -653,6 +654,8 @@
   </main>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <!-- Rest days come from the booking timeline's list -->
+  <script src="timeline-tasks.js"></script>
   <script>
     /**
      * =========================================================================
@@ -762,11 +765,11 @@
         daysLabel: "Days 10–14 • 5d",
         tempPill: "21°C Cool",
         climateNote: "21°C cool mountain air at 2,400m — July is the rainy season, so keep mornings for the views.",
-        summerTip: "Stay in quieter Shuhe or Baisha Village instead of the loud central bar street. Take the first two days easy, then ride the large cable car on Jade Dragon Snow Mountain on Day 12. Its tickets open 7 days ahead and sell out fast.",
+        summerTip: "Stay in quieter Shuhe or Baisha Village instead of the loud central bar street. Keep Jul 3–5 easy, with no alcohol, then ride the large cable car on Jade Dragon Snow Mountain on Day 13 (Tue Jul 6). Its tickets open 7 days ahead and sell out fast.",
         categories: ["Temples & History", "Nature & Hikes"],
         transitMode: "flight", transitIcon: "✈️", transitPill: "✈️ 3h",
         transitSummary: "✈️ 3h nonstop from Guangzhou (~$164, an estimate)",
-        transitDetail: "¥1,100 ($164) is an estimate: the cheapest nonstop on sale in December 2026 was $330. From about May, buy at ¥1,100 or less. Above ¥1,300 ($194), go by rail for about ¥720 ($107) and 14 hours.",
+        transitDetail: "¥1,100 ($164) is an estimate: the cheapest nonstop on sale in December 2026 was $330. From about May, buy at ¥1,100 or less. Above ¥1,300 ($194), go by rail for about ¥720 ($107) and 14 hours. The 11:05 AM flight arrives in daylight: it was listed at $360, against $330 for the 5:40 PM one.",
         distanceKm: 1360, legYuan: 1100, localYuan: 110,
         lodgingSolo: 21, lodgingPartner: 19,
         svgType: "temple",
@@ -808,11 +811,11 @@
         daysLabel: "Days 17–25 • 9d",
         tempPill: "36°C Hot",
         climateNote: "36°C July heat — slow mornings, shady afternoons and neon nights after 7 PM.",
-        summerTip: "Chongqing is famously a 'furnace city' in July—sleep in, stay in the shade by day, and save Hongya Cave and Raffles City for after sunset. Only Wulong needs an alarm. Leave most of the other days unplanned.",
+        summerTip: "Chongqing is famously a 'furnace city' in July—go out early and late, and stay indoors from about 12 to 4. Save Hongya Cave and Raffles City for after sunset. Only Wulong needs an alarm. Leave most of the other days unplanned.",
         categories: ["Cities"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 12.5h",
         transitSummary: "🚄 12.5h by rail via Kunming (~$93)",
-        transitDetail: "A full train day, changing in Kunming. No nonstop flight showed for Sat Jul 10 in December 2026, though Jul 11 and 12 had them. Check again by June, and take a nonstop at ¥900 ($134) or less. A new Chongqing–Kunming line, due in the first half of 2027, would shorten the train day.",
+        transitDetail: "A full train day, changing in Kunming. There's also a nonstop flight on Sat Jul 10, on sale at $223 in December 2026 (6:15 to 8:00 PM). Check it in May, and take it at ¥900 ($134) or less, all in. A new Chongqing–Kunming line, due in the first half of 2027, would shorten the train day.",
         distanceKm: 1430, legYuan: 620, localYuan: 120,
         lodgingSolo: 24, lodgingPartner: 22,
         svgType: "city",
@@ -838,7 +841,7 @@
         daysLabel: "Days 26–28 • 3d",
         tempPill: "34°C Humid",
         climateNote: "34°C humid & misty — mountain summits are 5–6°C cooler than the valley.",
-        summerTip: "Sleep the first night in Zhangjiajie city and do Tianmen Mountain on Day 27, then move to Wulingyuan town and walk into the forest park's East Gate at 7:00 AM on Day 28. If the weather is bad, swap the two. Book Tianmen Route C at least 7 days ahead. The long cable car (Lines A and B) is suspended. Keep Day 29 clear for the afternoon train.",
+        summerTip: "Sleep the first night in Zhangjiajie city and do Tianmen Mountain on Day 27, then move to Wulingyuan town and walk into the forest park's East Gate at 7:00 AM on Day 28. If the weather is bad, swap the two. Book Tianmen Route C at least 7 days ahead. The long cable car (Lines A and B) is suspended. Have a slow morning on Day 29, with your bags left at the hotel, then take the ~3:54 PM train.",
         categories: ["Nature & Hikes"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2–3h",
         transitSummary: "🚄 2–3h HSR from Chongqing East (~$30)",
@@ -865,7 +868,7 @@
         daysLabel: "Days 29–32 • 4d", trainNights: 1,
         tempPill: "33°C Warm",
         climateNote: "33°C warm & dry — save the Ming City Wall bike ride for sunset.",
-        summerTip: "You step off the sleeper at about 6:15 AM on Day 30, so drop your bag and keep that day light. Give Day 31 to the Terracotta Warriors. Ride the Ming City Wall around 6:00 PM, then head into the Muslim Quarter for night street food.",
+        summerTip: "You step off the sleeper at about 6:15 AM on Day 30, so drop your bag and rest. Give Day 31 to the Terracotta Warriors. It gets hot, so go out early and late, and stay indoors from about 12 to 4. Ride the Ming City Wall around 6:00 PM on another evening, then eat in the Muslim Quarter.",
         categories: ["Temples & History", "Cities"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🌙 Sleeper",
         transitSummary: "🚄 Train to Chongqing + 🌙 8h sleeper (~$58)",
@@ -937,7 +940,7 @@
         daysLabel: "Days 39–44 • 6d",
         tempPill: "31°C Humid",
         climateNote: "31°C and humid — early August brings storms, so keep a spare day for the Great Wall.",
-        summerTip: "Reserve Forbidden City tickets exactly 7 days in advance at 8:00 PM Beijing time, and climb Jingshan Park right after exiting the North Gate for the iconic golden-roof panorama.",
+        summerTip: "Reserve Forbidden City tickets exactly 7 days in advance at 8:00 PM Beijing time, and climb Jingshan Park right after exiting the North Gate for the iconic golden-roof panorama. The Great Wall is planned for Day 42 (Wed Aug 4), with Aug 6 spare in case of storms.",
         categories: ["Cities", "Temples & History"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2h",
         transitSummary: "🚄 2h HSR from Datong (~$22)",
@@ -961,7 +964,7 @@
         daysLabel: "Days 45–48 • 4d",
         tempPill: "34°C Hot",
         climateNote: "34°C and humid — walk the lake early, and head for the tea hills or shade by midday.",
-        summerTip: "Walk or cycle West Lake's causeways around 6 AM or at dusk. Visit Lingyin Temple and the shaded Feilai Feng cliff grottoes in the morning, then follow the tea-field paths around Longjing Village.",
+        summerTip: "Go out early and late, and stay indoors from about 12 to 4. Walk or cycle West Lake's causeways around 6 AM or at dusk. Visit Lingyin Temple and the shaded Feilai Feng cliff grottoes in the morning, then follow the tea-field paths around Longjing Village.",
         categories: ["Cities", "Nature & Hikes", "Temples & History"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 4.3–6h",
         transitSummary: "🚄 4.3–6h HSR from Beijing (~$87)",
@@ -1009,7 +1012,7 @@
         daysLabel: "Days 50–60 • 11d",
         tempPill: "31°C Humid",
         climateNote: "31°C vibrant coastal evenings — world-class dining finale before PVG flight home.",
-        summerTip: "Walk the leafy Former French Concession in the morning shade, explore the air-conditioned Shanghai Museum midday, and hit the Bund at 7:00 PM when Pudong's towers illuminate. On Day 60, take a taxi to Pudong (about ¥230): the first metro and maglev are too late for an 8:35 AM flight.",
+        summerTip: "Walk the leafy Former French Concession in the morning shade, stay indoors from about 12 to 4 (the Shanghai Museum is air-conditioned), and hit the Bund at 7:00 PM when Pudong's towers illuminate. On Day 60, take a taxi to Pudong (about ¥230): the first metro and maglev are too late for an 8:35 AM flight.",
         categories: ["Cities", "Temples & History"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 5h",
         transitSummary: "🚄 5h coach + train from Hongcun (~$36)",
@@ -1049,7 +1052,7 @@
       {
         id: "wulong", parentId: "chongqing", name: "Wulong Karst", region: "Chongqing Day-Trip Spoke",
         lat: 29.4316, lng: 107.8012, labelPos: "bottom",
-        daysLabel: "Day Trip from Chongqing",
+        daysLabel: "Day Trip on Day 20 (Tue Jul 13)",
         climateNote: "Cooler, shaded karst canyons — a break from the city heat.",
         summerTip: "Take a train between 7 and 8:30 AM, since late-morning trains leave too little time. Carry water and wear grippy shoes: there's an uphill walk out of the bridges, and the shuttles wind down around 5:00 PM.",
         transitSummary: "🚄 35–51m HSR day trip (~$11 each way)",
@@ -1068,7 +1071,7 @@
         lat: 29.7486, lng: 105.7922, labelPos: "top",
         daysLabel: "Day Trip from Chongqing",
         climateNote: "Warm hillside grottoes — arrive in the morning, before the heat builds.",
-        summerTip: "Go only if you have a day to spare. Bring your passport and buy your ticket at the staffed visitor centre counter before 4:00 PM. Only a few trains a day stop at Dazu South, so book both directions first.",
+        summerTip: "Go only if you're rested. Bring your passport and buy your ticket at the staffed visitor centre counter before 4:00 PM. Only a few trains a day stop at Dazu South, so book both directions first.",
         transitSummary: "🚄 20–40m HSR day trip (~$6 each way)",
         transitDetail: "High-Speed Rail to Dazu South, usually from Chongqing West or North, then about an hour by local bus or taxi to Baodingshan. About $35 for the day by bus, with entry and the park shuttle.",
         lodgingSolo: 24, lodgingPartner: 22,
@@ -1083,9 +1086,9 @@
       {
         id: "jinshanling", parentId: "beijing", name: "Jinshanling Great Wall", region: "Beijing Day-Trip Spoke",
         lat: 40.6750, lng: 117.2431, labelPos: "top",
-        daysLabel: "Day Hike from Beijing",
+        daysLabel: "Day Hike on Day 42 (Wed Aug 4)",
         climateNote: "Breezy mountain ridgeline — sunrise is unforgettable.",
-        summerTip: "Bring 2L of water, electrolytes, and grippy trail shoes. Staying overnight at a guesthouse near the gate lets you enter at dawn with almost zero other hikers.",
+        summerTip: "If a storm is forecast, go on Fri Aug 6 instead. Bring 2L of water, electrolytes, and grippy trail shoes. Staying overnight at a guesthouse near the gate lets you enter at dawn with almost zero other hikers.",
         transitSummary: "🚌 2.5h day hike (Direct Bus / Driver)",
         transitDetail: "Seasonal direct tourist bus or hired driver (~2.5h NE of Beijing). Zero Badaling tour-bus crowds.",
         lodgingSolo: 26, lodgingPartner: 22,
@@ -1767,6 +1770,13 @@
       document.getElementById("detailTransitTitle").textContent = item.transitSummary;
       document.getElementById("detailTransitMeta").textContent = item.transitDetail;
       document.getElementById("detailSummerTip").textContent = item.summerTip;
+
+      // Rest days in this stop, on the default dates
+      const rest = Timeline.restDays(Timeline.DEFAULT_START).filter((r) => r.stay === item.id)
+        .map((r) => Timeline.fmtDay(r.date) + (r.note ? ` (${r.note})` : ""));
+      const restEl = document.getElementById("detailRestDays");
+      restEl.classList.toggle("hidden", rest.length === 0);
+      restEl.textContent = `${rest.length === 1 ? "Rest day" : "Rest days"}: ${rest.join(", ")}.`;
 
       updateDetailCostDisplay(item);
 

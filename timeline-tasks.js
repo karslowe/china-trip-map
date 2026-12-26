@@ -56,7 +56,7 @@
     { id: "shangrila", day: 15, from: "Lijiang", to: "Shangri-La", hours: "1.3h", yuan: 70, note: "Skip this if you choose to stop at Tiger Leaping Gorge, since you'd go by road." },
     { id: "chongqing", day: 17, from: "Shangri-La", to: "Chongqing", hours: "12.5h", yuan: 620, note: "Change in Kunming, and book both parts. Check which Kunming station each train uses, since you may have to cross the city. Skip this if you bought a nonstop flight." },
     { id: "zhangjiajie", day: 26, from: "Chongqing East", to: "Zhangjiajie West", hours: "2 to 3h", yuan: 200 },
-    { id: "xian-link", stop: "xian", day: 29, from: "Zhangjiajie West", to: "Chongqing East", hours: "2 to 3h", yuan: 206, note: "Take one that leaves around 3:54 PM. Allow 2.5 hours in Chongqing to get from the East station to the West station by metro." },
+    { id: "xian-link", stop: "xian", day: 29, from: "Zhangjiajie West", to: "Chongqing East", hours: "2 to 3h", yuan: 206, note: "Have a slow morning and leave your bags at the hotel. Take a train that leaves around 3:54 PM. Allow 2.5 hours in Chongqing to get from the East station to the West station by metro." },
     { id: "xian", day: 29, from: "Chongqing West", to: "Xi'an East", hours: "8h overnight", yuan: 178, note: "Sleeper Z140, a hard sleeper berth. It left at 10:09 PM and arrived at 6:15 AM in December 2026. Train numbers can change, so search by time. Book it first, since berths can sell out. Backup: the one direct train a day from Zhangjiajie West, about 10h and ¥683 ($102)." },
     { id: "pingyao", day: 33, from: "Xi'an", to: "Pingyao", hours: "3h", yuan: 150 },
     { id: "datong", day: 35, from: "Pingyao", to: "Datong", hours: "3h", yuan: 135 },
@@ -100,10 +100,42 @@
       .filter((day) => weekday(day) !== 1).slice(0, 3);
   }
 
+  // The day each big activity is planned for. Tasks take their dates from here.
+  function plannedDays(start) {
+    const on = (id, n) => addDays(start, arrive(id) + n);
+    return {
+      jade: on("lijiang", 3), wulong: on("chongqing", 3), tianmen: on("zhangjiajie", 1), park: on("zhangjiajie", 2),
+      terracotta: on("xian", 2), yungang: on("datong", 1), hanging: on("datong", 2),
+      forbidden: forbiddenCityVisit(start), wall: on("beijing", 3), suzhou: suzhouDays(start)[0]
+    };
+  }
+
+  // Days with nothing booked. Both pages read this list, so change rest days only here.
+  const REST_DAYS = [
+    { day: 2 }, { day: 9, note: "laundry" }, { day: 11 }, { day: 14, note: "laundry" }, { day: 18 }, { day: 22 }, { day: 25 },
+    { day: 30, note: "sleep after the night train, then just an evening stroll" }, { day: 32 }, { day: 38 }, { day: 43 },
+    { day: 48, note: "laundry" }, { day: 51 }, { day: 54 }, { day: 56 }, { day: 59, note: "pack, and have an early night" }
+  ];
+
+  function restDays(start) {
+    const { suzhou } = plannedDays(start);
+    return REST_DAYS.map(({ day, note }) => {
+      // The day after Suzhou is for resting. If Suzhou slips onto it, rest the day before instead.
+      if (day === 56) {
+        const usual = addDays(start, 55), after = addDays(start, 56);
+        if (suzhou === after) day = 55;
+        else if (suzhouDays(start).includes(after)) note = `if Suzhou slips to ${fmt(after)}, rest on ${fmt(usual)} instead`;
+      }
+      const stay = STAYS.find((s) => s.from <= day && day < s.to).id;
+      return { date: addDays(start, day), stay, note };
+    });
+  }
+
   function buildTasks(start) {
     const D = (n) => addDays(start, n);
     const lijiang = arrive("lijiang"), shangrila = arrive("shangrila"), chongqing = arrive("chongqing"),
       zhangjiajie = arrive("zhangjiajie"), xian = arrive("xian"), datong = arrive("datong"), beijing = arrive("beijing");
+    const plan = plannedDays(start);
     const [suzhou, ...suzhouBackups] = suzhouDays(start);
     const tasks = [];
     const add = (stream, id, from, by, title, done, extra) =>
@@ -159,17 +191,17 @@
     // ---- Trains and domestic flights
     add("transport", "t-check", "2027-04-01", "2027-04-15", "Check which domestic flights run on your dates",
       `you know if there's a nonstop from Guangzhou to Lijiang on ${fmtDay(D(lijiang))}, and from Shangri-La to Chongqing on ${fmtDay(D(chongqing))}.`,
-      { note: "In December 2026, the first one showed for Jul 3. The second showed for Jul 11 and 12, but not Jul 10. Summer schedules start Mar 28." });
+      { note: "Both were on sale for Jul 3 and Jul 10 when checked in December 2026. Summer schedules start Mar 28." });
     add("transport", "t-fly1", "2027-05-01", "2027-05-31", "Buy the flight from Guangzhou to Lijiang, or choose the train",
       `you have a ticket for ${fmtDay(D(lijiang))}, or you've decided to go by rail.`,
-      { note: `The budget uses ¥1,100 ($164), which is an estimate. The cheapest nonstop on sale in December 2026 was $330. Buy at ¥1,100 or less. Above ¥1,300 ($194), go by rail instead: about ¥720 ($107) and 14 hours. In between, it's your call.` });
+      { note: `The budget uses ¥1,100 ($164), which is an estimate. The cheapest nonstop on sale in December 2026 was $330. Buy at ¥1,100 or less. Above ¥1,300 ($194), go by rail instead: about ¥720 ($107) and 14 hours. In between, it's your call. The 11:05 AM flight gets you there in daylight. It was listed at $360, against $330 for the 5:40 PM one.` });
     const backup = railSale(start, lijiang);
     add("transport", "t-lijiang-rail", backup.act, backup.act, "Book the train from Guangzhou to Lijiang, if you didn't buy the flight",
       `you have seats for ${fmtDay(D(lijiang))}, or you already have the flight.`,
       { note: `Opens during the day on ${fmtDay(backup.opens)} in China${backup.fromHome ? `, which starts the afternoon of ${fmtDay(backup.act)} in California` : ""}. About 14h and ¥720 ($107). If you change trains, book every part. It replaces the flight in the budget.` });
-    add("transport", "t-fly2", "2027-05-01", "2027-05-31", "Look for a flight from Shangri-La to Chongqing",
-      `you have a nonstop for ${fmtDay(D(chongqing))}, or you've decided to go by rail.`,
-      { note: "Take a nonstop at ¥900 ($134) or less. Otherwise keep the 12.5-hour train through Kunming. Also check if the new Chongqing to Kunming line has opened, since it would shorten the train day. It's due in the first half of 2027." });
+    add("transport", "t-fly2", "2027-05-01", "2027-05-31", `Check the ${fmtDay(D(chongqing))} flight from Shangri-La to Chongqing`,
+      `you have a ticket for ${fmtDay(D(chongqing))}, or you've decided to go by rail.`,
+      { note: `Rail is the plan in the budget: ¥620 ($93) and about 12.5 hours. Take the flight at ¥900 ($134) or less, all in. On Dec 26, 2026, a nonstop for Jul 10 was on sale at $223 (China Southern CZ2102, 6:15 to 8:00 PM). Chongqing Airlines OQ2148 (6:25 to 8:15 PM) showed no price. If it's still too dear, look once more on ${fmtDay(railSale(start, chongqing).act)}, when the train tickets open. Also check if the new Chongqing to Kunming line is open, since it would shorten the train day. It's due in the first half of 2027.` });
     add("transport", "t-acct", "2027-05-01", "2027-05-31", "Set up a train booking account",
       "Trip.com has your passport and card saved.",
       { note: "Ctrip sells the same trains if you'd rather use one app. 12306, the official railway site, is optional. Its passport check can take days." });
@@ -188,13 +220,13 @@
       `you've booked a ride that waits at the gorge on ${fmtDay(D(shangrila))}, or you're keeping the train.`,
       { note: "Only the upper gorge viewing area is open, about ¥45 and 2 hours. The high trail is officially closed, and so are the middle and lower gorge. Ask for 上虎跳 on the Shangri-La side. You'd go by road instead of the train, and the ride isn't in the budget.",
         link: ["Official closure notice", "https://www.xianggelila.gov.cn/zwxx/tzgg/202602/20260210_238273.html"] });
-    add("transport", "t-wulong", D(chongqing - 12), D(chongqing), "Book the Wulong Karst day trip from Chongqing",
-      "you have train tickets both ways and a ticket for the Three Natural Bridges.",
+    add("transport", "t-wulong", addDays(plan.wulong, -14), addDays(plan.wulong, -3), "Book the Wulong Karst day trip from Chongqing",
+      `you have train tickets both ways for ${fmtDay(plan.wulong)}, and a ticket for the Three Natural Bridges.`,
       { note: "Trains go from Chongqing East to Wulong South, about $11 each way. Leave between 7 and 8:30 AM. Allow about $50 for the day. Longshuixia Gorge is another ¥105 ($16), and isn't in the budget." });
     add("transport", "t-dazu", D(chongqing - 10), D(chongqing + 2), "Decide on the Dazu Rock Carvings day trip (optional)",
       "you have train tickets both ways to Dazu South, or you've decided to skip it.",
-      { note: "Go only if you have time. About $6 each way, usually from Chongqing West or North. Only a few trains a day stop there, so book early. Buy the entry ticket at the visitor centre with your passport, before 4:00 PM. Allow about $35 for the day." });
-    add("transport", "t-wall", D(beijing), D(beijing + 2), "Book the Jinshanling Great Wall day trip", "you have a bus seat or a driver.", { note: "About 2.5 hours each way from Beijing. Early August can bring storms, so keep a second day free." });
+      { note: "Go only if you're rested. About $6 each way, usually from Chongqing West or North. Only a few trains a day stop there, so book early. Buy the entry ticket at the visitor centre with your passport, before 4:00 PM. Allow about $35 for the day." });
+    add("transport", "t-wall", D(beijing), D(beijing + 2), "Book the Jinshanling Great Wall day trip", `you have a bus seat or a driver for ${fmtDay(plan.wall)}.`, { note: `About 2.5 hours each way from Beijing. If there's a storm, go on ${fmtDay(addDays(plan.wall, 2))} instead.` });
     add("transport", "t-suzhou", addDays(suzhou, -15), addDays(suzhou, -9), "Recheck the Suzhou trains, then book them",
       `you have tickets both ways for ${fmtDay(suzhou)}.`,
       { note: `About ¥39 ($6) each way. In December 2026 there was an 8:05 AM train out and a 9:59 PM train back, arriving at 10:31 PM. The last useful ones left at 10:44 and 10:53 PM. Backup days: ${suzhouBackups.map(fmtDay).join(" or ")}.` });
@@ -208,7 +240,7 @@
       const checkIn = s.from + (s.trainNights || 0);
       const nights = s.to - checkIn;
       const notes = [s.note];
-      if (s.id === "shanghai") notes.push("One long stay, so ask for a weekly rate. The flight home leaves at 8:35 AM, so you'd take an early taxi to Pudong. An airport hotel for the last night isn't in the budget.");
+      if (s.id === "shanghai") notes.push("One long stay, so ask for a weekly rate. The flight home leaves at 8:35 AM, so you'd take an early taxi to Pudong.");
       if (s.by === "2027-03-21") notes.push("Within two weeks of booking the flight.");
       if (s.id !== "hk") notes.push("Confirm they accept foreign passports.");
       add("lodging", `l-${s.id}`, null, s.by, `Book ${s.name}, ${nights} ${nights === 1 ? "night" : "nights"}`,
@@ -217,26 +249,26 @@
     });
 
     // ---- Timed tickets
-    const fc = forbiddenCityVisit(start);
+    const fc = plan.forbidden;
     add("attractions", "a-rules", "2027-05-01", "2027-05-31", "Recheck the attraction booking rules",
       "you've confirmed each opening date against the official site.",
       { note: "These rules were looked up in December 2026, and several changed during that year." });
-    add("attractions", "a-jade", D(lijiang - 5), D(lijiang - 5), "Jade Dragon Snow Mountain large cable car",
-      `you have a cable car ticket for ${fmtDay(D(lijiang + 2))}.`,
-      { note: "Opens 7 days ahead at 8:00 PM China time, and can sell out within minutes in summer. It's sold in a WeChat mini program (丽江旅游集团), so set up WeChat Pay first. Trip.com sells it in packages. The top station is at 4,506 m, so this gives you two days in Lijiang first." });
+    add("attractions", "a-jade", addDays(plan.jade, -7), addDays(plan.jade, -7), "Jade Dragon Snow Mountain large cable car",
+      `you have a cable car ticket for ${fmtDay(plan.jade)}.`,
+      { note: `Opens 7 days ahead at 8:00 PM China time, and can sell out within minutes in summer. It's sold in a WeChat mini program (丽江旅游集团), so set up WeChat Pay first. Trip.com sells it in packages. The top station is at 4,506 m, so you sleep three nights at 2,400 m first. Keep ${fmt(D(lijiang))} to ${fmt(addDays(plan.jade, -1))} easy, with no alcohol.` });
     add("attractions", "a-tianmen", D(zhangjiajie - 9), D(zhangjiajie - 6), "Tianmen Mountain",
-      `you have a morning Route C ticket for ${fmtDay(D(zhangjiajie + 1))}.`,
-      { note: `A must-do, so it gets the first full day. If bad weather stops the cable cars, swap it with the forest park on ${fmtDay(D(zhangjiajie + 2))}. Route C tickets can be refunded until 2:00 PM on the day. Don't move it to ${fmtDay(D(xian))}, when you have a train to catch. Line A, the long cable car, has been suspended since Oct 13, 2026, with no reopening date. Only Route C is on sale. Book at least 7 days ahead in summer.`,
+      `you have a morning Route C ticket for ${fmtDay(plan.tianmen)}.`,
+      { note: `A must-do, so it gets the first full day. If bad weather stops the cable cars, swap it with the forest park on ${fmtDay(plan.park)}. Route C tickets can be refunded until 2:00 PM on the day. Don't move it to ${fmtDay(D(xian))}, when you have a train to catch. Line A, the long cable car, has been suspended since Oct 13, 2026, with no reopening date. Only Route C is on sale. Book at least 7 days ahead in summer.`,
         link: ["Current notices", "https://www.tianmenmount.com/?lang=en"] });
     add("attractions", "a-park", D(zhangjiajie - 4), D(zhangjiajie - 1), "Zhangjiajie National Forest Park",
-      `you have a park pass and an entry time for ${fmtDay(D(zhangjiajie + 2))}.`, { note: "The Avatar mountains. The pass lasts 4 days, but each entry needs its own time slot." });
+      `you have a park pass and an entry time for ${fmtDay(plan.park)}.`, { note: "The Avatar mountains. The pass lasts 4 days, but each entry needs its own time slot." });
     add("attractions", "a-terracotta", D(xian - 12), D(xian - 5), "Terracotta Warriors",
-      `you have a ticket for ${fmtDay(D(xian + 2))}.`, { note: "Give it the full day. Booking ahead is required, but the museum doesn't say how early it opens. Start checking two weeks before.",
+      `you have a ticket for ${fmtDay(plan.terracotta)}.`, { note: "Give it the full day. Booking ahead is required, but the museum doesn't say how early it opens. Start checking two weeks before.",
         link: ["Official site", "https://www.bmy.com.cn/"] });
     add("attractions", "a-yungang", D(datong - 14), D(datong - 6), "Yungang Grottoes",
-      `you have a ticket for ${fmtDay(D(datong + 1))}.`, { note: "Opens 15 days ahead. There's no ticket window at the site." });
+      `you have a ticket for ${fmtDay(plan.yungang)}.`, { note: "Opens 15 days ahead. There's no ticket window at the site." });
     add("attractions", "a-hanging", D(datong - 5), D(datong - 5), "Hanging Temple climbing ticket",
-      `you have a climbing ticket for ${fmtDay(D(datong + 2))}.`,
+      `you have a climbing ticket for ${fmtDay(plan.hanging)}.`,
       { note: "Only 100 a day go to foreign visitors, on Trip.com, up to 7 days ahead. The ticket window won't sell you one. More are released the evening before." });
     add("attractions", "a-forbidden", addDays(fc, -7), addDays(fc, -7), "Forbidden City",
       `you have a ticket for ${fmtDay(fc)}.`,
@@ -267,6 +299,11 @@
         link: ["US travel advisory", "https://travel.state.gov/en/international-travel/travel-advisories/china.html"] });
     add("setup", "s-bank", "2027-05-01", "2027-06-01", "Tell your bank you're traveling", "your cards are cleared for Hong Kong and China.");
 
+    add("setup", "s-sleep", D(-3), D(-1), "Shift your bedtime before the flight",
+      "you've gone to bed about an hour later each night for 2 or 3 nights.",
+      { note: "Flying west, a later body clock helps you adjust faster.",
+        link: ["CDC advice on jet lag", "https://www.cdc.gov/yellow-book/hcp/travel-air-sea/jet-lag-disorder.html"] });
+
     return tasks;
   }
 
@@ -285,7 +322,7 @@
   const byDate = (a, b) => a.by.localeCompare(b.by) || (a.from || a.by).localeCompare(b.from || b.by);
 
   const api = { DEFAULT_START, MIN_START, MAX_START, TRIP_DAYS, YUAN_PER_USD, STREAMS, STAYS, RAIL, PATH,
-    addDays, weekday, fmt, fmtDay, isValidStart, flightSearchUrl, railSale, forbiddenCityVisit, suzhouDays, buildTasks, byDate };
+    addDays, weekday, fmt, fmtDay, isValidStart, flightSearchUrl, railSale, forbiddenCityVisit, suzhouDays, plannedDays, restDays, buildTasks, byDate };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Timeline = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

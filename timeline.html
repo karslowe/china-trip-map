@@ -209,19 +209,39 @@
           <h2>The one uncertain fare</h2>
           <p>The Guangzhou to Lijiang flight is in the budget at ¥1,100 ($164). That's an estimate: the cheapest nonstop on sale in December 2026 was $330.</p>
           <ul class="rules">
-            <li><b>¥1,100 or less,</b> from about May: buy it.</li>
+            <li><b>¥1,100 or less,</b> from about May: buy it. The 11:05 AM flight arrives in daylight. It was listed at $360, against $330 for the 5:40 PM one.</li>
             <li><b>Above ¥1,300 ($194):</b> go by rail, about ¥720 ($107) and 14 hours. The total falls by about $57.</li>
             <li><b>If you pay $330:</b> the total rises by about $166, to about $5,597.</li>
           </ul>
         </section>
         <section>
+          <h2>Rest days</h2>
+          <p>Nothing is booked on these.</p>
+          <ul class="rules" id="rest"></ul>
+        </section>
+      </div>
+
+      <div class="section two">
+        <section>
           <h2>Ways to trim</h2>
           <p>All optional. None of these are in the total.</p>
           <ul class="rules">
-            <li>Hostel beds in Shanghai, about $120, Beijing, about $75, or Hong Kong, about $68</li>
+            <li>Hostel beds in Shanghai, about $100, Beijing, about $75, or Hong Kong, about $68</li>
             <li>The night train from Beijing to Hangzhou, about $43, if it runs</li>
             <li>Guangzhou before Yangshuo, with trains all the way to Lijiang, about $35 to $92. It means one long day where a missed connection hurts</li>
           </ul>
+          <p class="small">Dorm beds and the night train save money, but they cost you rest.</p>
+        </section>
+        <section>
+          <h2>Comfort upgrades</h2>
+          <p>All optional. None of these are in the total.</p>
+          <ul class="rules">
+            <li>A soft lower berth on the night train to Xi'an, about $14</li>
+            <li>A Xi'an room for the night of the train, so your bed is ready when you arrive, about $25. Book it from <span data-day="29">Thu Jul 22</span>, and tell the hotel you'll get there the next morning</li>
+            <li>The flight from Shangri-La to Chongqing instead of the train day, about $42 more at ¥900, or $130 more at the $223 listed in December 2026</li>
+            <li>A heat allowance for short taxis, a sun umbrella and electrolytes, about $50</li>
+          </ul>
+          <p class="small">All four would bring the total to about $5,562, with the flight at ¥900. Separately, $30 a night in Beijing may be too low: hotels with clear prices started around $54, which would add up to $144 for the stay.</p>
         </section>
       </div>
     </div>
@@ -376,10 +396,22 @@
         `<tr><td><a href="${T.flightSearchUrl(s)}" target="_blank" rel="noopener">${T.fmt(s)} / ${T.fmt(T.addDays(s, T.TRIP_DAYS))}</a></td>${f.map((x) => `<td class="num">${x}</td>`).join("")}</tr>`).join("");
     }
 
+    function renderRest() {
+      const places = new Map();
+      T.restDays(state.start).forEach((r) => {
+        if (!places.has(r.stay)) places.set(r.stay, []);
+        places.get(r.stay).push(T.fmtDay(r.date) + (r.note ? ` (${r.note})` : ""));
+      });
+      $("rest").innerHTML = [...places].map(([id, days]) =>
+        `<li><b>${T.STAYS.find((s) => s.id === id).name}:</b> ${days.join(", ")}</li>`).join("");
+      document.querySelectorAll("[data-day]").forEach((el) => { el.textContent = T.fmtDay(T.addDays(state.start, +el.dataset.day)); });
+    }
+
     function renderAll() {
       $("hideDone").checked = state.hideDone;
       tasks = T.buildTasks(state.start);
       renderTicket();
+      renderRest();
       renderProgress();
       renderList();
     }
