@@ -213,8 +213,18 @@
     add("setup", "s-ins", "2027-03-07", "2027-03-21", "Buy travel insurance",
       "you have medical and delay cover that includes hiking at 3,200 m.",
       { note: "Within 14 days of booking the flight. This isn't in the budget yet." });
-    add("setup", "s-pay", "2027-05-01", "2027-06-01", "Set up Alipay and WeChat Pay", "both have your US card linked and your identity verified.");
-    add("setup", "s-esim", "2027-05-01", "2027-06-01", "Choose an eSIM", "you have a plan that covers Hong Kong and mainland China for 60 days.");
+    add("setup", "s-pay", "2027-05-01", "2027-06-01", "Set up Alipay", "your US card is linked and your passport is verified.",
+      { note: "Have both Alipay and WeChat Pay ready, so you have a backup if one fails." });
+    add("setup", "s-wechat", "2027-05-01", "2027-06-01", "Set up WeChat Pay", "your US card is linked and your passport is verified.",
+      { note: "Your US phone number works if it gets texts. A new account may need another WeChat user to scan a code, or a bank card check. Payments up to 200 yuan (about $30) have no fee. Above that, it's 3% of the whole amount.",
+        link: ["Official setup steps", "https://cs.help.wechat.com/hc/en-us/articles/11975770896271-How-to-Set-Up-International-Cards-for-Weixin-Pay"] });
+    add("setup", "s-esim", "2027-05-01", "2027-06-01", "Choose an eSIM",
+      "you have a plan for Hong Kong and mainland China for 60 days, and the provider says Google and WhatsApp work on it without a VPN.",
+      { note: "Mainland China blocks both on hotel Wi-Fi and local SIMs. Many travel eSIMs send data through another country, so they usually work. Check that your phone is unlocked." });
+    add("setup", "s-vpn", "2027-05-01", "2027-06-01", "Look into VPN rules",
+      "you've read the current US travel advisory and decided how you'll get online without relying on a VPN.",
+      { note: "The State Department says using a VPN in China is illegal in most cases, and could mean a fine, detention or losing your device. They can also be unreliable there. An eSIM or roaming on your US plan is the main option.",
+        link: ["US travel advisory", "https://travel.state.gov/en/international-travel/travel-advisories/china.html"] });
     add("setup", "s-bank", "2027-05-01", "2027-06-01", "Tell your bank you're traveling", "your cards are cleared for Hong Kong and China.");
 
     return tasks;
