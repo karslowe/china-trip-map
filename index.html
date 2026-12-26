@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>60-Day China Summer Expedition — Interactive Route Map</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet.js 1.9.4 (unpkg with jsDelivr fallback, Zero API Keys) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';"
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';document.head.appendChild(s);"
+  ></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            blush: '#FFF7F2',
+            blushHover: '#FFEFE5',
+            ink: '#1A1A1A',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #1A1A1A;
+      background: #E8EFF5;
+    }
+
+    /* Subtle custom scrollbars */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #D6CFC7; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #B8AEA3; }
+
+    /* Leaflet map styling */
+    .leaflet-container {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #D8E6F2;
+    }
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(4px);
+      border-top-left-radius: 8px;
+    }
+
+    /* Smart Circular Photo Markers (38px default, 48px hover/active) */
+    .photo-marker-anchor {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+    }
+    .photo-marker-anchor.is-spoke {
+      width: 32px;
+      height: 32px;
+    }
+
+    .photo-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.32), 0 0 0 1px rgba(15, 23, 42, 0.1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      background: #334155;
+    }
+    .photo-marker-anchor:hover .photo-circle,
+    .photo-marker-anchor.is-active .photo-circle {
+      transform: scale(1.26); /* 38px -> ~48px */
+      z-index: 950;
+    }
+    .photo-marker-anchor.is-active .photo-circle {
+      border-color: #DC2626;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.28), 0 8px 20px rgba(15, 23, 42, 0.38);
+    }
+
+    .photo-marker-anchor.is-spoke .photo-circle {
+      width: 32px;
+      height: 32px;
+      border: 2.5px solid #F59E0B;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
+    }
+    .photo-marker-anchor.is-spoke.is-active .photo-circle {
+      border-color: #D97706;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.34), 0 6px 16px rgba(15, 23, 42, 0.32);
+    }
+
+    /* Real photo layer inside circle with smooth fade-in */
+    .photo-img-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      border-radius: 9999px;
+    }
+    .photo-img-layer.loaded,
+    #detailHeroImg.loaded {
+      opacity: 1;
+    }
+    /* Leaflet forces width:auto on marker images, which breaks the cover crop */
+    .leaflet-container .photo-circle img.photo-img-layer {
+      width: 100%;
+    }
+
+    /* SVG placeholder: sits under the photo, shown only when there is no usable photo.
+       Uses visibility, not display, because the inline SVGs share gradient ids and a
+       display:none copy can break the gradients of the ones still showing. */
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+    }
+    .photo-fallback.is-hidden {
+      visibility: hidden;
+    }
+
+    .marker-seq-pill {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 3px;
+      border-radius: 9999px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      z-index: 10;
+      pointer-events: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .photo-marker-anchor.is-active .marker-seq-pill {
+      background: #DC2626;
+      transform: scale(1.1);
+    }
+
+    /* Individually Positioned Non-Overlapping Labels */
+    .marker-label {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0F172A;
+      white-space: nowrap;
+      line-height: 1.1;
+      pointer-events: none;
+      text-shadow:
+        -1.5px -1.5px 0 rgba(255, 255, 255, 0.96),
+         1.5px -1.5px 0 rgba(255, 255, 255, 0.96),
+        -1.5px  1.5px 0 rgba(255, 255, 255, 0.96),
+         1.5px  1.5px 0 rgba(255, 255, 255, 0.96),
+         0px    2px   4px rgba(255, 255, 255, 0.95);
+    }
+    .photo-marker-anchor.is-spoke .marker-label {
+      font-size: 10px;
+      color: #92400E;
+    }
+    .marker-label.pos-bottom { top: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+    .marker-label.pos-top    { bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+    .marker-label.pos-right  { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+    .marker-label.pos-left   { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+
+    /* Midpoint Transport Pill Badges */
+    .transit-mid-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #DC2626;
+      color: #1E293B;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .transit-mid-pill:hover {
+      transform: scale(1.14);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+    }
+    .transit-mid-pill.mode-flight { border-color: #2563EB; color: #1D4ED8; }
+    .transit-mid-pill.mode-trek   { border-color: #059669; color: #047857; }
+
+    /* Custom Leaflet Tooltip */
+    .custom-route-tooltip {
+      background: rgba(15, 23, 42, 0.93);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .custom-route-tooltip::before {
+      border-top-color: rgba(15, 23, 42, 0.93) !important;
+    }
+
+    /* Detail Drawer Slide Transition */
+    #detailDrawer {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+    }
+    #detailDrawer.drawer-hidden {
+      transform: translateX(112%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Mobile Collapsible Bottom Sheet */
+    @media (max-width: 767px) {
+      #sidebar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100% !important;
+        height: 64vh;
+        z-index: 1200;
+        border-radius: 24px 24px 0 0;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #sidebar.mobile-collapsed {
+        transform: translateY(calc(64vh - 68px));
+      }
+      #detailDrawer {
+        width: calc(100% - 20px) !important;
+        right: 10px !important;
+        top: 10px !important;
+        bottom: 78px !important;
+      }
+      #tourBanner {
+        bottom: 76px !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col md:flex-row h-screen w-screen overflow-hidden select-none">
+
+  <!-- ==================== LEFT SPLIT-SCREEN ITINERARY SIDEBAR ==================== -->
+  <aside id="sidebar" class="w-full md:w-[390px] h-full bg-white border-r border-stone-200/90 flex flex-col z-30 shadow-xl md:shadow-md shrink-0">
+
+    <!-- Mobile Drag Handle -->
+    <div id="mobileHandle" class="md:hidden flex flex-col items-center pt-2.5 pb-1 cursor-pointer">
+      <div class="w-11 h-1.5 rounded-full bg-stone-300 mb-1"></div>
+      <span class="text-[11px] font-medium text-stone-400">Tap to expand / collapse itinerary</span>
+    </div>
+
+    <!-- Top Sticky Header & Controls -->
+    <div class="px-4 pt-3 md:pt-4 pb-3 border-b border-stone-100 bg-white">
+      <!-- Rounded Search Input -->
+      <div class="relative mb-3">
+        <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search cities, temples, hikes, trains..."
+          class="w-full bg-stone-100 hover:bg-stone-200/60 focus:bg-white focus:ring-2 focus:ring-stone-900/15 focus:outline-none rounded-full py-2.5 pl-10 pr-9 text-sm text-stone-800 placeholder-stone-400 transition"
+        />
+        <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold px-1">✕</button>
+      </div>
+
+      <!-- Bold Header -->
+      <div class="flex items-end justify-between mb-2.5">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold tracking-tight text-stone-900 leading-tight">Trip Itinerary</h1>
+          <p class="text-xs text-stone-500 mt-0.5">60 Days • Late June – Late August • Open-Jaw</p>
+        </div>
+        <button id="toggleBudgetBtn" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1">
+          <span>💰</span>
+          <span id="budgetPillTotal">$4,986</span>
+        </button>
+      </div>
+
+      <!-- Interactive Solo Mix vs. Partner Split Budget Widget -->
+      <div class="bg-blush rounded-2xl p-2.5 border border-orange-200/60 mb-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex bg-white p-0.5 rounded-full border border-stone-200 text-[11px] font-semibold">
+            <button id="modeSoloBtn" class="px-2.5 py-1 rounded-full bg-stone-900 text-white transition">Solo Mix</button>
+            <button id="modePartnerBtn" class="px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition">Partner Split</button>
+          </div>
+          <button id="expandBudgetChevron" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1">
+            <span id="budgetStatusText">$14 under $5k</span>
+            <svg id="budgetChevronIcon" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Expandable All-In Breakdown -->
+        <div id="budgetDetails" class="hidden mt-2.5 pt-2.5 border-t border-orange-200/60 text-xs space-y-1.5">
+          <div class="flex justify-between text-stone-600">
+            <span>Int'l Open-Jaw Flights & Visa</span>
+            <span class="font-semibold text-stone-900">$1,350</span>
+          </div>
+          <div class="flex justify-between text-stone-600">
+            <span id="lodgingLabel">Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)</span>
+            <span id="lodgingCost" class="font-semibold text-stone-900">$1,540</span>
+          </div>
+          <div class="flex justify-between text-stone-600">
+            <span>Food & Drinks</span>
+            <span class="font-semibold text-stone-900">$960</span>
+          </div>
+          <div class="flex justify-between text-stone-600">
+            <span>Domestic Trains & 2 Flights</span>
+            <span class="font-semibold text-stone-900">$696</span>
+          </div>
+          <div class="flex justify-between text-stone-600">
+            <span>Attractions & Parks</span>
+            <span class="font-semibold text-stone-900">$440</span>
+          </div>
+          <div class="pt-1.5 border-t border-orange-200/70 flex justify-between items-center font-bold text-stone-900">
+            <span>Est. Per-Person All-In</span>
+            <span id="budgetTotalValue" class="text-emerald-700 text-sm">$4,986 / $5,000</span>
+          </div>
+          <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+            <div id="budgetProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 99%;"></div>
+          </div>
+          <p id="budgetNote" class="text-[10.5px] text-stone-500 leading-snug">
+            Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms across 59 nights.
+          </p>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="filterChips" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5">
+        <button data-filter="all" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition">All (14)</button>
+        <button data-filter="Cities" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🌃 Cities</button>
+        <button data-filter="Nature & Hikes" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🏔️ Nature & Hikes</button>
+        <button data-filter="Temples & History" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🏯 Temples & History</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Phase & Stop Cards List -->
+    <div id="itineraryList" class="flex-1 overflow-y-auto custom-scroll px-4 py-3 space-y-5">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- ==================== FULL-BLEED INTERACTIVE ROUTE MAP ==================== -->
+  <main class="relative flex-1 h-full w-full overflow-hidden">
+    <div id="map" class="w-full h-full z-10"></div>
+
+    <!-- Compact, Collapsible Top-Right Route Stats HUD Card (240px) -->
+    <div id="statsHud" class="absolute top-3.5 right-3.5 z-[500] bg-white/95 backdrop-blur-md border border-stone-200/90 rounded-2xl shadow-lg p-3 w-[240px] transition-all">
+      <!-- HUD Header (Always Visible) -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="font-display font-extrabold text-[13px] text-stone-900 leading-tight truncate">China Route Map</h2>
+          <p class="text-[10.5px] text-stone-500 leading-tight mt-0.5">14 Hubs + 4 Spokes • 60d</p>
+        </div>
+        <button
+          id="collapseHudBtn"
+          class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm flex items-center justify-center shrink-0 transition"
+          title="Collapse / Expand HUD"
+        >−</button>
+      </div>
+
+      <!-- Collapsible HUD Body -->
+      <div id="hudBody" class="mt-2.5 space-y-2.5">
+        <!-- Total Distance Box -->
+        <div class="py-1.5 px-2.5 rounded-xl bg-blush border border-orange-200/60 flex items-center justify-between">
+          <div>
+            <div class="text-[9.5px] uppercase tracking-wider font-semibold text-stone-500">Total Distance</div>
+            <div id="hudDistanceKm" class="font-display font-extrabold text-base text-stone-900 leading-tight">~7,840 km</div>
+          </div>
+          <div class="text-right">
+            <div id="hudDistanceMi" class="text-[11px] font-semibold text-stone-600">4,870 mi</div>
+            <div id="hudTourLegLabel" class="text-[9.5px] text-stone-400">HKG → PVG</div>
+          </div>
+        </div>
+
+        <!-- Color-Coded Transport Legend -->
+        <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10.5px] text-stone-600">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-1 rounded-full bg-red-600 inline-block shrink-0"></span>
+            <span class="truncate">High-Speed Rail</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-0.5 border-t-2 border-dashed border-blue-600 inline-block shrink-0"></span>
+            <span class="truncate">2 Flights</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-1 rounded-full bg-emerald-600 inline-block shrink-0"></span>
+            <span class="truncate">Shuttle / Trek</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-0.5 border-t-2 border-dotted border-amber-600 inline-block shrink-0"></span>
+            <span class="truncate">Day-Trip Spoke</span>
+          </div>
+        </div>
+
+        <!-- 4-Button Keyless Map Style Switcher -->
+        <div class="pt-2 border-t border-stone-200/70">
+          <div class="text-[9.5px] uppercase tracking-wider font-bold text-stone-400 mb-1">Map Style</div>
+          <div class="grid grid-cols-2 gap-1 bg-stone-100 p-0.5 rounded-xl text-[10.5px] font-semibold">
+            <button data-basemap="street" class="basemap-btn py-1 rounded-lg bg-white text-stone-900 shadow-sm transition">Street</button>
+            <button data-basemap="terrain" class="basemap-btn py-1 rounded-lg text-stone-600 hover:text-stone-900 transition">Terrain</button>
+            <button data-basemap="classic" class="basemap-btn py-1 rounded-lg text-stone-600 hover:text-stone-900 transition">Classic</button>
+            <button data-basemap="satellite" class="basemap-btn py-1 rounded-lg text-stone-600 hover:text-stone-900 transition">Satellite</button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-1.5">
+          <button id="tourRouteBtn" class="flex-1 bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold py-1.5 px-2 rounded-xl shadow-sm transition flex items-center justify-center gap-1">
+            <span id="tourBtnIcon">▶</span>
+            <span id="tourBtnText">Tour Route</span>
+          </button>
+          <button id="toggleSpokesBtn" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap" title="Toggle 4 Day-Trip Spokes">
+            Spokes: ON
+          </button>
+          <button id="fitRouteBtn" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold py-1.5 px-2 rounded-xl transition" title="Reset View">
+            ⌖
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Rounded Map Zoom Controls (Left Edge of Map so HUD stays clear) -->
+    <div class="absolute left-3.5 top-3.5 z-[500] flex flex-col bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-stone-200/90 overflow-hidden">
+      <button id="zoomInBtn" class="w-9 h-9 flex items-center justify-center text-base font-bold text-stone-700 hover:bg-stone-100 transition border-b border-stone-200/80" title="Zoom In">+</button>
+      <button id="zoomOutBtn" class="w-9 h-9 flex items-center justify-center text-base font-bold text-stone-700 hover:bg-stone-100 transition" title="Zoom Out">−</button>
+    </div>
+
+    <!-- Floating Bottom-Center Tour Route Mode Banner -->
+    <div id="tourBanner" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-[580] bg-stone-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-white/15 px-3.5 py-2.5 flex items-center gap-3 max-w-[94%]">
+      <span id="tourBannerIcon" class="text-xl shrink-0">🚄</span>
+      <div class="min-w-0">
+        <div id="tourBannerTitle" class="font-display font-bold text-xs sm:text-sm leading-tight truncate">Stop 1: Hong Kong</div>
+        <div id="tourBannerSub" class="text-[11px] text-stone-300 truncate">Open-Jaw Arrival • 0 km traveled</div>
+      </div>
+      <div class="flex items-center gap-1 ml-1 shrink-0">
+        <button id="tourPrevBtn" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-bold transition" title="Previous Stop">◀</button>
+        <button id="tourPauseBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Pause</button>
+        <button id="tourNextBtn" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/25 text-xs font-bold transition" title="Next Stop">▶</button>
+        <button id="tourExitBtn" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-semibold transition ml-0.5">Exit</button>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE-OVER DESTINATION DETAIL DRAWER ==================== -->
+    <div id="detailDrawer" class="drawer-hidden absolute top-3.5 right-3.5 bottom-3.5 w-[375px] max-w-[calc(100%-28px)] bg-white rounded-3xl shadow-2xl border border-stone-200/90 z-[650] flex flex-col overflow-hidden">
+      <!-- Hero Photo Carousel Banner -->
+      <div class="relative h-52 shrink-0 bg-stone-800 overflow-hidden">
+        <div id="detailHeroFallback" class="photo-fallback"></div>
+        <img id="detailHeroImg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
+
+        <!-- Close Button -->
+        <button id="closeDetailBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm transition text-sm font-bold z-10">✕</button>
+
+        <!-- Sequence & Climate Badges -->
+        <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap pr-10 z-10">
+          <span id="detailStopBadge" class="px-2.5 py-1 rounded-full bg-white/95 text-stone-900 text-xs font-extrabold shadow-sm">Stop 1</span>
+          <span id="detailClimateBadge" class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-medium"></span>
+        </div>
+
+        <!-- Stop Title & Days -->
+        <div class="absolute bottom-3 left-4 right-4 text-white z-10">
+          <div id="detailPhaseName" class="text-[10.5px] uppercase tracking-wider font-semibold text-white/80"></div>
+          <h3 id="detailTitle" class="font-display text-2xl font-extrabold leading-tight"></h3>
+          <div id="detailDays" class="text-xs font-medium text-white/90 mt-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Multi-Photo Carousel Thumbnails -->
+      <div id="detailGallery" class="px-4 py-2.5 bg-stone-50 border-b border-stone-200/70 flex items-center gap-2 overflow-x-auto custom-scroll shrink-0">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Scrollable Details Body -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+        <!-- Arrival / Departure Transport Banner -->
+        <div class="bg-blush rounded-2xl p-3 border border-orange-200/60">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-stone-500 mb-1">Transport & Routing</div>
+          <div class="flex items-start gap-2.5">
+            <span id="detailTransitIcon" class="text-lg leading-none mt-0.5">🚄</span>
+            <div class="text-xs text-stone-700 leading-relaxed">
+              <div id="detailTransitTitle" class="font-bold text-stone-900"></div>
+              <div id="detailTransitMeta" class="text-stone-600 mt-0.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solo vs. Partner Nightly Lodging Estimate -->
+        <div class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-3.5 py-2.5">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider font-bold text-emerald-800">Nightly Lodging Estimate</div>
+            <div id="detailCostModeLabel" class="text-[11px] text-emerald-700">Solo Hostel / Guesthouse Mix</div>
+          </div>
+          <div id="detailNightlyCost" class="font-display font-extrabold text-lg text-emerald-800">~$26/nt</div>
+        </div>
+
+        <!-- Insider Summer Tip -->
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-900 mb-1">☀️ Insider Summer Tip</div>
+          <p id="detailSummerTip" class="text-xs text-amber-950/90 leading-relaxed"></p>
+        </div>
+
+        <!-- Attached Day-Trip Spokes -->
+        <div id="detailSpokesSection" class="hidden">
+          <div class="text-xs font-bold text-stone-900 mb-2 flex items-center gap-1.5">
+            <span>📍</span><span>Attached Day-Trip Spokes</span>
+          </div>
+          <div id="detailSpokesList" class="space-y-2"></div>
+        </div>
+
+        <!-- Top Curated Experiences -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">Top Curated Experiences</h4>
+            <span class="text-[11px] text-stone-400">Tap to check off</span>
+          </div>
+          <div id="detailExperiences" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Prev / Next Stop Footer Navigation -->
+      <div class="px-4 py-3 bg-white border-t border-stone-200/80 flex items-center justify-between gap-2 shrink-0">
+        <button id="prevStopBtn" class="flex-1 py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <span>←</span><span id="prevStopLabel" class="truncate">Prev Stop</span>
+        </button>
+        <button id="nextStopBtn" class="flex-1 py-2 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <span id="nextStopLabel" class="truncate">Next Stop</span><span>→</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. CRISP INLINE SVG SCENIC FALLBACK ICONS (ZERO BLANK CIRCLES)
+     * =========================================================================
+     */
+    const SVG_ICONS = {
+      city: `<svg viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="gCity" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient></defs><rect width="40" height="40" fill="url(#gCity)"/><path d="M8 34V18h6v16M16 34V11h8v23M26 34V16h6v18" fill="#E0F2FE" opacity="0.92"/><path d="M20 7v4" stroke="#FDE047" stroke-width="2" stroke-linecap="round"/></svg>`,
+      mountain: `<svg viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="gMtn" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#065F46"/><stop offset="100%" stop-color="#10B981"/></linearGradient></defs><rect width="40" height="40" fill="url(#gMtn)"/><path d="M4 33L16 13l9 14 5-7 6 13H4z" fill="#ECFDF5" opacity="0.92"/><path d="M16 13l-3.5 6h7L16 13z" fill="#FFFFFF"/></svg>`,
+      temple: `<svg viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="gTmp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#991B1B"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><rect width="40" height="40" fill="url(#gTmp)"/><path d="M8 18c6-2 18-2 24 0l-3 3H11l-3-3zM11 23h18v9H11zM14 14l6-5 6 5H14z" fill="#FEF3C7" opacity="0.95"/></svg>`,
+      wall: `<svg viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="gWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#78350F"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><rect width="40" height="40" fill="url(#gWall)"/><path d="M6 31l7-12h6l5 6h10v6H6z" fill="#FEF3C7" opacity="0.92"/><rect x="13" y="13" width="6" height="6" fill="#FFFFFF"/></svg>`,
+      water: `<svg viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="gWat" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#14B8A6"/></linearGradient></defs><rect width="40" height="40" fill="url(#gWat)"/><path d="M6 25c4-3 8 3 12 0s8 3 12 0 4 1 4 1v8H6v-9z" fill="#E0F2FE" opacity="0.9"/><circle cx="28" cy="12" r="4" fill="#FDE68A"/></svg>`
+    };
+
+    /**
+     * =========================================================================
+     * 2. COMPLETE 60-DAY, 4-PHASE, 14-HUB + 4-SPOKE ITINERARY DATA
+     * =========================================================================
+     */
+    const PHASES = [
+      { id: 1, title: "Phase 1: Southern Coast & Karst", days: "Days 1–8" },
+      { id: 2, title: "Phase 2: Cool High-Altitude Yunnan Escape", days: "Days 9–21" },
+      { id: 3, title: "Phase 3: Sichuan, Cyberpunk Mountains & Avatar Peaks", days: "Days 22–36" },
+      { id: 4, title: "Phase 4: Ancient Dynasties, Temples & Coastal Finale", days: "Days 37–60" }
+    ];
+
+    const STOPS = [
+      {
+        id: "hk", num: 1, phaseId: 1, name: "Hong Kong", region: "Hong Kong SAR",
+        lat: 22.3193, lng: 114.1694, labelPos: "right",
+        daysLabel: "Days 1–4 • 4d",
+        tempPill: "31°C Humid",
+        climateNote: "31°C humid — front-loaded in late June before peak August typhoons.",
+        summerTip: "Ride the Peak Tram around 5:30 PM to catch both daylight harbor views and the neon skyline, and use the covered Mid-Levels Escalator to dodge midday humidity.",
+        categories: ["Cities", "Temples & History"],
+        transitMode: "intl", transitIcon: "🛬", transitPill: "Arrival",
+        transitSummary: "Open-Jaw Arrival Flight (HKG)",
+        transitDetail: "Arrive in Hong Kong (HKG). Most Western passports enter HK visa-free; cross into Mainland China just once on Day 5 via West Kowloon HSR.",
+        distanceKm: 0,
+        lodgingSolo: 44, lodgingPartner: 38,
+        svgType: "city",
+        summary: "Victoria Peak, Star Ferry, Tian Tan Big Buddha & Kowloon dim sum.",
+        wikiPhotos: ["Victoria_Peak", "Star_Ferry", "Tian_Tan_Buddha"],
+        experiences: [
+          "Victoria Peak tram & panoramic skyline ridge walk",
+          "Star Ferry across Victoria Harbour at dusk",
+          "Tian Tan Big Buddha & Po Lin Monastery on Lantau Island",
+          "Kowloon dim sum & dai pai dong street food"
+        ]
+      },
+      {
+        id: "guilin", num: 2, phaseId: 1, name: "Guilin & Yangshuo", region: "Guangxi",
+        lat: 24.7784, lng: 110.4966, labelPos: "bottom",
+        daysLabel: "Days 5–8 • 4d",
+        tempPill: "32°C Karst",
+        climateNote: "32°C warm karst valley — early morning starts beat midday heat.",
+        summerTip: "Start your Yulong River bike ride by 7:30 AM before tour buses arrive, and take a midday AC break in a riverside café before climbing Xianggong Hill for golden hour.",
+        categories: ["Nature & Hikes"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 3h",
+        transitSummary: "🚄 3h HSR from HK West Kowloon (~$35)",
+        transitDetail: "Direct High-Speed Rail with co-located HK exit and Mainland China entry immigration right inside West Kowloon Station.",
+        distanceKm: 580,
+        lodgingSolo: 22, lodgingPartner: 20,
+        svgType: "mountain",
+        summary: "Li River cruise to Xingping, Xianggong Hill sunrise & Yulong River cycling.",
+        wikiPhotos: ["Li_River_(Guangxi)", "Yangshuo_County", "Reed_Flute_Cave"],
+        experiences: [
+          "Li River karst cruise to scenic Xingping (the ¥20 note view)",
+          "Sunrise over Xianggong Hill overlooking the river bend",
+          "Cycling through Yulong River rice paddies & limestone towers",
+          "Illuminated limestone caverns of Reed Flute Cave"
+        ]
+      },
+      {
+        id: "dali", num: 3, phaseId: 2, name: "Dali, Yunnan", region: "Yunnan (1,970m)",
+        lat: 25.6947, lng: 100.1636, labelPos: "bottom",
+        daysLabel: "Days 9–12 • 4d",
+        tempPill: "22°C Cool",
+        climateNote: "22°C cool & crisp at 1,970m — welcome escape from southern humidity.",
+        summerTip: "High-altitude UV is strong even at 22°C—pack sunscreen and a light rain shell for brief afternoon mountain showers over Erhai Lake.",
+        categories: ["Nature & Hikes", "Temples & History"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 7h",
+        transitSummary: "🚄 7h HSR via Kunming (~$58)",
+        transitDetail: "Smooth High-Speed Rail climbing onto the cool Yunnan-Guizhou Plateau via Kunming.",
+        distanceKm: 1230,
+        lodgingSolo: 20, lodgingPartner: 18,
+        svgType: "water",
+        summary: "Cycling Erhai Lake, Three Pagodas, Bai Old Town courtyards & Cangshan cableway.",
+        wikiPhotos: ["Three_Pagodas", "Erhai_Lake", "Dali_Old_Town"],
+        experiences: [
+          "Cycling the traffic-free Erhai Lake shoreline corridor",
+          "Tang-dynasty Three Pagodas of Chongsheng Temple",
+          "Bai Old Town courtyards & artisanal cafés in Xizhou",
+          "Cangshan Mountain cableway & cloud-level hiking trail"
+        ]
+      },
+      {
+        id: "lijiang", num: 4, phaseId: 2, name: "Lijiang, Yunnan", region: "Yunnan (2,400m)",
+        lat: 26.8721, lng: 100.2299, labelPos: "right",
+        daysLabel: "Days 13–15 • 3d",
+        tempPill: "21°C Cool",
+        climateNote: "21°C cool mountain air at 2,400m — staging base for Tiger Leaping Gorge.",
+        summerTip: "Stay in quieter Shuhe or Baisha Village instead of the loud central bar street, and stash your main bag at your guesthouse before hiking Tiger Leaping Gorge.",
+        categories: ["Temples & History", "Nature & Hikes"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2h",
+        transitSummary: "🚄 2h HSR from Dali (~$12)",
+        transitDetail: "Scenic 2-hour High-Speed Rail north from Dali into Naxi country.",
+        distanceKm: 170,
+        lodgingSolo: 21, lodgingPartner: 19,
+        svgType: "temple",
+        summary: "Lijiang Old Town canals, Black Dragon Pool, Baisha village murals & Jade Dragon Snow Mountain.",
+        wikiPhotos: ["Old_Town_of_Lijiang", "Jade_Dragon_Snow_Mountain", "Black_Dragon_Pool"],
+        experiences: [
+          "Lijiang Old Town stone canals & Mu's Residence",
+          "Black Dragon Pool reflections of Jade Dragon Snow Mountain",
+          "Quiet Naxi murals & mountain-view cafés in Baisha Village",
+          "Prep & luggage storage for Tiger Leaping Gorge"
+        ]
+      },
+      {
+        id: "tlg", num: 5, phaseId: 2, name: "Tiger Leaping Gorge", region: "Yunnan Canyon",
+        lat: 27.1856, lng: 100.1167, labelPos: "left",
+        daysLabel: "Days 16–17 • 2d",
+        tempPill: "20°C Cool",
+        climateNote: "20°C alpine canyon — crisp morning hiking weather.",
+        summerTip: "Forward your big bag from Qiaotou directly to Tina's Guesthouse (~¥20–30) so you hike the 28 Bends with just a light daypack, and carry your physical passport for the checkpoint.",
+        categories: ["Nature & Hikes"],
+        transitMode: "trek", transitIcon: "🥾", transitPill: "🥾 2d Trek",
+        transitSummary: "🚐 2h Shuttle + 🥾 2-Day High Trail Trek",
+        transitDetail: "Morning shuttle from Lijiang to Qiaotou trailhead; sleep at Tea Horse or Halfway Guesthouse along the High Trail.",
+        distanceKm: 95,
+        lodgingSolo: 18, lodgingPartner: 15,
+        svgType: "mountain",
+        summary: "Overnight Tea Horse / Halfway Guesthouse trek, 28 Bends & luggage forwarded to Tina's.",
+        wikiPhotos: ["Tiger_Leaping_Gorge", "Jinsha_River"],
+        experiences: [
+          "2-Day High Trail trek with luggage forwarded to Tina's Guesthouse",
+          "Climbing the famous 28 Bends above the roaring Jinsha River",
+          "Sunset balcony views at Tea Horse or Halfway Guesthouse",
+          "Optional descent to the Middle Gorge rock bridge"
+        ]
+      },
+      {
+        id: "shangrila", num: 6, phaseId: 2, name: "Shangri-La", region: "Yunnan Plateau (3,200m)",
+        lat: 27.8252, lng: 99.7064, labelPos: "top",
+        daysLabel: "Days 18–21 • 4d",
+        tempPill: "18°C Alpine",
+        climateNote: "18°C crisp Tibetan plateau at 3,200m — bring a warm fleece for nights.",
+        summerTip: "Take Day 18 easy to acclimatize to 3,200m elevation, hydrate well, and visit Songzanlin Monastery early morning when monks chant in the courtyard.",
+        categories: ["Temples & History", "Nature & Hikes"],
+        transitMode: "trek", transitIcon: "🚐", transitPill: "🚐 2.5h",
+        transitSummary: "🚐 2.5h Mountain Bus from Tina's Guesthouse (~$10)",
+        transitDetail: "Direct afternoon mountain bus from Tina's Guesthouse climbing up to the Tibetan plateau.",
+        distanceKm: 105,
+        lodgingSolo: 22, lodgingPartner: 19,
+        svgType: "temple",
+        summary: "Songzanlin Tibetan Monastery, Dukezong Old Town & Giant Prayer Wheel, Napa Lake & Pudacuo.",
+        wikiPhotos: ["Songzanlin_Monastery", "Pudacuo_National_Park"],
+        experiences: [
+          "Songzanlin (Ganden Sumtseling) Tibetan Buddhist Monastery",
+          "Spinning the giant golden prayer wheel in Dukezong Old Town",
+          "Cycling highland grasslands around Napa Lake",
+          "Alpine lakes, forests & yaks at Pudacuo National Park"
+        ]
+      },
+      {
+        id: "chengdu", num: 7, phaseId: 3, name: "Chengdu", region: "Sichuan",
+        lat: 30.5728, lng: 104.0668, labelPos: "left",
+        daysLabel: "Days 22–26 • 5d",
+        tempPill: "28°C Mild",
+        climateNote: "28°C mild/humid — shaded bamboo parks & teahouses keep afternoons cool.",
+        summerTip: "Arrive at the Giant Panda Base right when gates open at 7:30 AM—by 10:30 AM in summer, pandas retreat indoors to air-conditioned enclosures.",
+        categories: ["Cities", "Temples & History", "Nature & Hikes"],
+        transitMode: "flight", transitIcon: "✈️", transitPill: "✈️ 1.5h",
+        transitSummary: "✈️ 1.5h Flight #1 (via Diqing/Lijiang, ~$95)",
+        transitDetail: "Short mountain-barrier domestic flight saving 13+ hours of overland transit.",
+        distanceKm: 720,
+        lodgingSolo: 24, lodgingPartner: 21,
+        svgType: "city",
+        summary: "Giant Panda Base at 7:30 AM, People's Park bamboo teahouses, Wenshu Monastery & Sichuan opera.",
+        wikiPhotos: ["Giant_panda", "Wenshu_Monastery", "Jinli"],
+        spokeIds: ["leshan"],
+        experiences: [
+          "Giant Panda Research Base at 7:30 AM feeding time",
+          "Slow afternoon sipping jasmine tea in People's Park bamboo teahouses",
+          "Peaceful Ming-era Wenshu Monastery & vegetarian hall",
+          "Sichuan face-changing opera & authentic Chengdu hotpot"
+        ]
+      },
+      {
+        id: "chongqing", num: 8, phaseId: 3, name: "Chongqing", region: "Chongqing Municipality",
+        lat: 29.5630, lng: 106.5516, labelPos: "bottom",
+        daysLabel: "Days 27–31 • 5d",
+        tempPill: "36°C Hot",
+        climateNote: "36°C fiery summer — embrace museums/cafés by day and neon nights after 7 PM.",
+        summerTip: "Chongqing is famously a 'furnace city' in July—schedule outdoor viewpoints like Hongya Cave and Raffles City for after sunset when the 3D skyline lights up.",
+        categories: ["Cities"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 1.2h",
+        transitSummary: "🚄 1.2h HSR from Chengdu (~$22)",
+        transitDetail: "Frequent bullet trains zipping across the Sichuan Basin in just over an hour.",
+        distanceKm: 310,
+        lodgingSolo: 24, lodgingPartner: 22,
+        svgType: "city",
+        summary: "Hongya Cave cyberpunk skyline, Liziba monorail-through-building, Raffles City & mala hotpot.",
+        wikiPhotos: ["Hongya_Cave", "Ciqikou,_Chongqing", "Chongqing_Rail_Transit"],
+        experiences: [
+          "Hongya Cave neon stilt houses overlooking the Jialing River",
+          "Liziba monorail passing straight through an apartment building",
+          "Raffles City skybridge & Kuixinglou multi-level plazas",
+          "Ciqikou Old Town & numbing Chongqing mala hotpot"
+        ]
+      },
+      {
+        id: "zhangjiajie", num: 9, phaseId: 3, name: "Zhangjiajie", region: "Hunan",
+        lat: 29.3254, lng: 110.4342, labelPos: "right",
+        daysLabel: "Days 32–36 • 5d",
+        tempPill: "34°C Humid",
+        climateNote: "34°C humid & misty — mountain summits are 5–6°C cooler than the valley.",
+        summerTip: "Stay in Wulingyuan town (not Zhangjiajie city) for 3 nights so you can walk into the East Gate at 7:00 AM, and book Tianmen Mountain Line A tickets 3–5 days ahead.",
+        categories: ["Nature & Hikes"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2.5h",
+        transitSummary: "🚄 2.5h Direct HSR from Chongqing (~$35)",
+        transitDetail: "Direct High-Speed Rail from Chongqing straight to Zhangjiajie West.",
+        distanceKm: 390,
+        lodgingSolo: 24, lodgingPartner: 21,
+        svgType: "mountain",
+        summary: "Yuanjiajie Avatar Hallelujah Mountain pillars, Bailong Elevator, Tianzi & Tianmen Mountain.",
+        wikiPhotos: ["Zhangjiajie_National_Forest_Park", "Tianmen_Mountain", "Bailong_Elevator"],
+        experiences: [
+          "Yuanjiajie Avatar Hallelujah Mountain quartz-sandstone pillars",
+          "Bailong cliffside glass elevator & Tianzi Mountain vistas",
+          "Shaded Golden Whip Stream canyon walk",
+          "Tianmen Mountain Skyway cable car & 999 steps to Heaven's Gate"
+        ]
+      },
+      {
+        id: "xian", num: 10, phaseId: 4, name: "Xi'an", region: "Shaanxi",
+        lat: 34.3416, lng: 108.9398, labelPos: "left",
+        daysLabel: "Days 37–41 • 5d",
+        tempPill: "33°C Warm",
+        climateNote: "33°C warm & dry — save the Ming City Wall bike ride for sunset.",
+        summerTip: "Rent a bike on the Ming City Wall around 6:00 PM as temperatures drop and the red lanterns flicker on, then head straight into the Muslim Quarter for night street food.",
+        categories: ["Temples & History", "Cities"],
+        transitMode: "flight", transitIcon: "✈️", transitPill: "✈️ 1.5h",
+        transitSummary: "✈️ 1.5h Domestic Flight #2 (~$95)",
+        transitDetail: "Direct flight DYG→XIY skips a ~10-hour mountain train haul for roughly the same fare.",
+        distanceKm: 615,
+        lodgingSolo: 25, lodgingPartner: 22,
+        svgType: "temple",
+        summary: "Terracotta Warriors, cycling Ming City Wall at sunset, Giant Wild Goose Pagoda & Muslim Quarter.",
+        wikiPhotos: ["Terracotta_Army", "Giant_Wild_Goose_Pagoda", "Fortifications_of_Xi'an"],
+        experiences: [
+          "Terracotta Warriors pits of Emperor Qin Shi Huang",
+          "Cycling the 14km Ming City Wall at sunset",
+          "Tang-dynasty Giant Wild Goose Pagoda & night fountain plaza",
+          "Great Mosque of Xi'an & Muslim Quarter hand-pulled noodles"
+        ]
+      },
+      {
+        id: "pingyao", num: 11, phaseId: 4, name: "Pingyao", region: "Shanxi",
+        lat: 37.2020, lng: 112.1760, labelPos: "right",
+        daysLabel: "Days 42–43 • 2d",
+        tempPill: "28°C Dry",
+        climateNote: "28°C dry & pleasant — magical lantern-lit evenings inside the walls.",
+        summerTip: "Book a traditional Ming/Qing courtyard guesthouse inside the pedestrian-only ancient walls so you can stroll the quiet cobblestone lanes before 8:00 AM.",
+        categories: ["Temples & History"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 3h",
+        transitSummary: "🚄 3h HSR from Xi'an (~$24)",
+        transitDetail: "Direct High-Speed Rail northeast along the historic Shanxi corridor.",
+        distanceKm: 480,
+        lodgingSolo: 22, lodgingPartner: 19,
+        svgType: "temple",
+        summary: "Ming/Qing walled ancient city, Rishengchang Exchange Shop, courtyards & Shuanglin Temple.",
+        wikiPhotos: ["Pingyao", "Shuanglin_Temple"],
+        experiences: [
+          "UNESCO Ming/Qing walled ancient city ramparts",
+          "Rishengchang Exchange Shop (China's first draft bank)",
+          "Staying in lantern-lit traditional courtyard guesthouses",
+          "Painted clay Buddhist sculptures at Shuanglin Temple"
+        ]
+      },
+      {
+        id: "datong", num: 12, phaseId: 4, name: "Datong", region: "Shanxi Plateau",
+        lat: 40.0768, lng: 113.3001, labelPos: "left",
+        daysLabel: "Days 44–46 • 3d",
+        tempPill: "25°C Dry",
+        climateNote: "25°C dry & pleasant northern plateau — ideal late-summer sightseeing.",
+        summerTip: "Visit the Hanging Temple right at opening (8:00 AM) to avoid long queues on the narrow cliffside wooden walkways, then combine it with Yingxian Wooden Pagoda.",
+        categories: ["Temples & History", "Nature & Hikes"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2.5h",
+        transitSummary: "🚄 2.5h HSR from Pingyao (~$22)",
+        transitDetail: "High-Speed Rail north through Shanxi straight to Datong South.",
+        distanceKm: 390,
+        lodgingSolo: 22, lodgingPartner: 20,
+        svgType: "temple",
+        summary: "Hanging Temple bolted to cliffs, Yungang Buddhist Grottoes (51,000 statues) & Huayan Monastery.",
+        wikiPhotos: ["Hanging_Temple", "Yungang_Grottoes"],
+        experiences: [
+          "Gravity-defying Hanging Temple (Xuankong Si) bolted onto cliffs",
+          "Yungang Buddhist Grottoes (51,000+ colossal Northern Wei statues)",
+          "Liao-dynasty wooden halls of Huayan Monastery",
+          "Sunset walk atop Datong's reconstructed ancient city wall"
+        ]
+      },
+      {
+        id: "beijing", num: 13, phaseId: 4, name: "Beijing", region: "Beijing Municipality",
+        lat: 39.9042, lng: 116.4074, labelPos: "right",
+        daysLabel: "Days 47–53 • 7d",
+        tempPill: "30°C Summer",
+        climateNote: "30°C late-summer — clear skies for imperial palaces & Great Wall.",
+        summerTip: "Reserve Forbidden City tickets exactly 7 days in advance at 8:00 PM Beijing time, and climb Jingshan Park right after exiting the North Gate for the iconic golden-roof panorama.",
+        categories: ["Cities", "Temples & History"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2h",
+        transitSummary: "🚄 2h HSR from Datong (~$24)",
+        transitDetail: "Fast 2-hour bullet train from Datong directly into Beijing North.",
+        distanceKm: 365,
+        lodgingSolo: 30, lodgingPartner: 28,
+        svgType: "temple",
+        summary: "Forbidden City, Temple of Heaven, Lama Temple, Hutong alleys, Peking duck & Jinshanling Wall.",
+        wikiPhotos: ["Forbidden_City", "Temple_of_Heaven", "Yonghe_Temple"],
+        spokeIds: ["jinshanling"],
+        experiences: [
+          "Forbidden City imperial palace & Jingshan Park overlook",
+          "Temple of Heaven morning tai chi & Lama Temple (Yonghe)",
+          "Cycling Dongcheng Hutong alleys & Summer Palace lakes",
+          "Wood-fired roast Peking duck dinner"
+        ]
+      },
+      {
+        id: "shanghai", num: 14, phaseId: 4, name: "Shanghai", region: "Shanghai Municipality",
+        lat: 31.2304, lng: 121.4737, labelPos: "right",
+        daysLabel: "Days 54–60 • 7d",
+        tempPill: "31°C Humid",
+        climateNote: "31°C vibrant coastal evenings — world-class dining finale before PVG flight home.",
+        summerTip: "Walk the leafy Former French Concession in the morning shade, explore the air-conditioned Shanghai Museum midday, and hit the Bund at 7:00 PM when Pudong's towers illuminate.",
+        categories: ["Cities", "Temples & History"],
+        transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 4.5h",
+        transitSummary: "🚄 4.5h Fuxing HSR from Beijing (~$85)",
+        transitDetail: "Flagship 350 km/h Fuxing bullet train south to Shanghai, followed by your open-jaw flight home from PVG.",
+        distanceKm: 1318,
+        lodgingSolo: 32, lodgingPartner: 29,
+        svgType: "city",
+        summary: "The Bund skyline vs. Pudong, French Concession, Yu Garden, Shanghai Museum + Suzhou & Hangzhou.",
+        wikiPhotos: ["The_Bund", "Yu_Garden", "Pudong"],
+        spokeIds: ["suzhou", "hangzhou"],
+        experiences: [
+          "The Bund Art Deco promenade facing the futuristic Pudong skyline",
+          "French Concession tree-lined streets, cafés & historic lanes",
+          "Ming-era Yu Garden & Shanghai Museum",
+          "Open-jaw flight home from Shanghai Pudong (PVG)"
+        ]
+      }
+    ];
+
+    const SPOKES = [
+      {
+        id: "leshan", parentId: "chengdu", name: "Leshan Giant Buddha", region: "Sichuan Day-Trip Spoke",
+        lat: 29.5446, lng: 103.7734, labelPos: "left",
+        daysLabel: "Day Trip from Chengdu",
+        climateNote: "Warm river valley — go early to beat stair queues.",
+        summerTip: "Take the 30-minute river boat cruise first for the full head-to-toe view, or arrive before 9:00 AM if you want to walk the cliffside stairs down to the Buddha's feet.",
+        transitSummary: "🚄 45m HSR day trip (~$8 each way)",
+        transitDetail: "Easy 45-minute High-Speed Rail south from Chengdu East to Leshan Station.",
+        lodgingSolo: 24, lodgingPartner: 21,
+        svgType: "temple",
+        wikiPhotos: ["Leshan_Giant_Buddha"],
+        experiences: [
+          "71-meter cliff-carved Tang-dynasty Maitreya Buddha",
+          "Cliffside plank stairs & Lingyun Temple complex",
+          "Scenic river boat panoramic view at the three-river confluence"
+        ]
+      },
+      {
+        id: "jinshanling", parentId: "beijing", name: "Jinshanling Great Wall", region: "Beijing Day-Trip Spoke",
+        lat: 40.6750, lng: 117.2431, labelPos: "top",
+        daysLabel: "Day Hike from Beijing",
+        climateNote: "Breezy mountain ridgeline — sunrise is unforgettable.",
+        summerTip: "Bring 2L of water, electrolytes, and grippy trail shoes. Staying overnight at a guesthouse near the gate lets you enter at dawn with almost zero other hikers.",
+        transitSummary: "🚌 2.5h day hike (Direct Bus / Driver)",
+        transitDetail: "Seasonal direct tourist bus or hired driver (~2.5h NE of Beijing). Zero Badaling tour-bus crowds.",
+        lodgingSolo: 26, lodgingPartner: 22,
+        svgType: "wall",
+        wikiPhotos: ["Jinshanling"],
+        experiences: [
+          "3–5 hour unrestored & restored Ming mountain ridge trek",
+          "Sweeping watchtower vistas with a fraction of Badaling crowds",
+          "Optional overnight sunrise stay near the East Gate"
+        ]
+      },
+      {
+        id: "suzhou", parentId: "shanghai", name: "Suzhou", region: "Jiangsu Day-Trip Spoke",
+        lat: 31.2989, lng: 120.5853, labelPos: "left",
+        daysLabel: "Day Trip from Shanghai",
+        climateNote: "Warm Jiangnan canals — shaded classical gardens.",
+        summerTip: "Book Humble Administrator's Garden for the 7:30 AM slot to enjoy lotus ponds in peace before midday tour groups arrive.",
+        transitSummary: "🚄 30m HSR day trip (~$6 each way)",
+        transitDetail: "Ultra-frequent 30-minute High-Speed Rail from Shanghai Hongqiao or Shanghai Station.",
+        lodgingSolo: 32, lodgingPartner: 29,
+        svgType: "water",
+        wikiPhotos: ["Humble_Administrator's_Garden"],
+        experiences: [
+          "UNESCO Humble Administrator's Classical Scholar Garden",
+          "Stone bridges, tea houses & canals of Pingjiang Road",
+          "Suzhou Museum designed by I.M. Pei"
+        ]
+      },
+      {
+        id: "hangzhou", parentId: "shanghai", name: "Hangzhou", region: "Zhejiang Day-Trip Spoke",
+        lat: 30.2741, lng: 120.1551, labelPos: "bottom",
+        daysLabel: "Day Trip from Shanghai",
+        climateNote: "Warm lakefront — magical in early morning mist.",
+        summerTip: "Visit Lingyin Temple and the shaded Feilai Feng cliff grottoes first in the morning, then rent a bike along West Lake's Su Causeway at golden hour.",
+        transitSummary: "🚄 1h HSR day trip (~$11 each way)",
+        transitDetail: "Frequent 45–60 minute High-Speed Rail from Shanghai Hongqiao to Hangzhou East.",
+        lodgingSolo: 32, lodgingPartner: 29,
+        svgType: "water",
+        wikiPhotos: ["West_Lake"],
+        experiences: [
+          "Misty West Lake causeways, willow trees & pagodas",
+          "Ancient Lingyin Buddhist Temple & Feilai Feng cliff carvings",
+          "Fresh Dragon Well green tea in Longjing Village hills"
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & 4 KEYLESS BASEMAPS (ZERO CARTO)
+     * =========================================================================
+     */
+    const state = {
+      activeId: null,
+      activeFilter: "all",
+      searchQuery: "",
+      budgetMode: "solo",
+      showSpokes: true,
+      currentBasemap: "street",
+      hudCollapsed: false,
+      touring: false,
+      tourPaused: false,
+      tourIndex: 0,
+      tourTimer: null,
+      collapsedPhases: {},
+      checkedExperiences: {},
+      photoCache: {} // wikiTitle -> { url, title }
+    };
+
+    let map;
+    let activeTileLayer = null;
+    let tileFallbackTriggered = false;
+
+    const BASEMAPS = {
+      street: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        options: { attribution: "Tiles &copy; Esri", maxZoom: 19 }
+      },
+      terrain: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+        options: { attribution: "Tiles &copy; Esri", maxZoom: 18 }
+      },
+      classic: {
+        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        options: { attribution: "&copy; OpenStreetMap contributors", maxZoom: 19 }
+      },
+      satellite: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        options: { attribution: "Tiles &copy; Esri", maxZoom: 18 }
+      }
+    };
+
+    const routeLayers = [];
+    const midpointMarkersGroup = L.layerGroup();
+    const spokeLayersGroup = L.layerGroup();
+
+    /**
+     * =========================================================================
+     * 4. BATCH MEDIAWIKI ACTION API PHOTO FETCHER (MAX 15 TITLES PER BATCH)
+     * =========================================================================
+     */
+    async function batchFetchPhotos() {
+      const uniqueTitles = [];
+      const seen = new Set();
+      [...STOPS, ...SPOKES].forEach(item => {
+        item.wikiPhotos.forEach(t => {
+          if (!seen.has(t)) {
+            seen.add(t);
+            uniqueTitles.push(t);
+          }
+        });
+      });
+
+      // Split into batches of max 15 titles
+      const batches = [];
+      for (let i = 0; i < uniqueTitles.length; i += 15) {
+        batches.push(uniqueTitles.slice(i, i + 15));
+      }
+
+      await Promise.allSettled(batches.map(async (batch) => {
+        const titlesParam = batch.map(t => encodeURIComponent(t)).join("|");
+        const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${titlesParam}&prop=pageimages&piprop=thumbnail&pithumbsize=600&redirects=1&format=json&origin=*`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data.query || !data.query.pages) return;
+
+          // Build normalization & redirect maps so original requested keys resolve cleanly
+          const normMap = {};
+          (data.query.normalized || []).forEach(n => { normMap[n.from] = n.to; });
+          const redirMap = {};
+          (data.query.redirects || []).forEach(r => { redirMap[r.from] = r.to; });
+
+          const pageByTitle = {};
+          Object.values(data.query.pages).forEach(page => {
+            if (page.thumbnail && page.thumbnail.source) {
+              const src = page.thumbnail.source;
+              // Filter out any .svg thumbnails
+              if (!src.toLowerCase().includes(".svg")) {
+                pageByTitle[page.title] = { url: src, title: page.title };
+              }
+            }
+          });
+
+          batch.forEach(origKey => {
+            let resolved = origKey;
+            if (normMap[resolved]) resolved = normMap[resolved];
+            else resolved = resolved.replace(/_/g, " ");
+            if (redirMap[resolved]) resolved = redirMap[resolved];
+
+            if (pageByTitle[resolved]) {
+              state.photoCache[origKey] = pageByTitle[resolved];
+            }
+          });
+        } catch (err) {
+          // Graceful fallback to inline SVG icons
+        }
+      }));
+
+      // Apply loaded photos to map markers, sidebar cards, and open drawer
+      [...STOPS, ...SPOKES].forEach(item => {
+        const primary = state.photoCache[item.wikiPhotos[0]];
+        if (primary && primary.url) {
+          applyPhotoToDOM(item.id, primary.url);
+        }
+      });
+
+      if (state.activeId) {
+        renderDetailGallery(findItemById(state.activeId));
+      }
+    }
+
+    /**
+     * Single entry point for every photo slot (hero, cards, markers, gallery chips).
+     * The sibling .photo-fallback SVG shows only when there is no URL or the image fails.
+     */
+    function setPhoto(img, url) {
+      if (!img) return;
+      const fallback = img.parentElement.querySelector(".photo-fallback");
+      const showFallback = (show) => fallback && fallback.classList.toggle("is-hidden", !show);
+
+      if (!url) {
+        img.onload = img.onerror = null;
+        delete img.dataset.photoUrl;
+        img.removeAttribute("src");
+        img.classList.remove("loaded");
+        showFallback(true);
+        return;
+      }
+      if (img.dataset.photoUrl === url) return;
+
+      const onLoaded = () => { img.classList.add("loaded"); showFallback(false); };
+      img.dataset.photoUrl = url;
+      img.classList.remove("loaded");
+      showFallback(false);
+      img.onload = onLoaded;
+      img.onerror = () => {
+        delete img.dataset.photoUrl; // so the next call retries this photo
+        img.classList.remove("loaded");
+        showFallback(true);
+      };
+      img.src = url;
+      if (img.complete && img.naturalWidth > 0) onLoaded();
+    }
+
+    function applyPhotoToDOM(itemId, url) {
+      setPhoto(document.getElementById(`marker-img-${itemId}`), url);
+      setPhoto(document.getElementById(`card-img-${itemId}`), url);
+      if (state.activeId === itemId) {
+        const hero = document.getElementById("detailHeroImg");
+        if (!hero.dataset.userSelected) setPhoto(hero, url);
+      }
+    }
+
+    function findItemById(id) {
+      return STOPS.find(s => s.id === id) || SPOKES.find(s => s.id === id);
+    }
+
+    /**
+     * =========================================================================
+     * 5. LEAFLET MAP INITIALIZATION, KEYLESS BASEMAPS & MULTI-MODE ROUTES
+     * =========================================================================
+     */
+    function initMap() {
+      map = L.map("map", {
+        center: [31.5, 108.5],
+        zoom: 5,
+        minZoom: 4,
+        maxZoom: 18,
+        zoomControl: false
+      });
+
+      setBasemap("street");
+      drawMainRoutes();
+      drawMainMarkers();
+      drawSpokes();
+      spokeLayersGroup.addTo(map);
+      midpointMarkersGroup.addTo(map);
+
+      // Show midpoint duration pills cleanly at zoom >= 5
+      map.on("zoomend", updateMidpointVisibility);
+      updateMidpointVisibility();
+
+      fitAllStops();
+    }
+
+    function setBasemap(key) {
+      const def = BASEMAPS[key];
+      if (!def) return;
+      if (activeTileLayer) map.removeLayer(activeTileLayer);
+
+      tileFallbackTriggered = false;
+      activeTileLayer = L.tileLayer(def.url, def.options).addTo(map);
+      state.currentBasemap = key;
+
+      // Graceful fallback to OpenStreetMap Standard if Esri tiles ever fail
+      if (key !== "classic") {
+        let errorCount = 0;
+        activeTileLayer.on("tileerror", () => {
+          errorCount++;
+          if (errorCount >= 4 && !tileFallbackTriggered) {
+            tileFallbackTriggered = true;
+            setBasemap("classic");
+          }
+        });
+      }
+
+      document.querySelectorAll(".basemap-btn").forEach(btn => {
+        const active = btn.dataset.basemap === key;
+        btn.className = active
+          ? "basemap-btn py-1 rounded-lg bg-white text-stone-900 shadow-sm transition"
+          : "basemap-btn py-1 rounded-lg text-stone-600 hover:text-stone-900 transition";
+      });
+    }
+
+    function updateMidpointVisibility() {
+      if (map.getZoom() >= 5) {
+        if (!map.hasLayer(midpointMarkersGroup)) midpointMarkersGroup.addTo(map);
+      } else {
+        if (map.hasLayer(midpointMarkersGroup)) map.removeLayer(midpointMarkersGroup);
+      }
+    }
+
+    function createCurvedArc(p1, p2, curvature = 0.24, steps = 36) {
+      const [lat1, lng1] = p1;
+      const [lat2, lng2] = p2;
+      const midLat = (lat1 + lat2) / 2;
+      const midLng = (lng1 + lng2) / 2;
+      const dLat = lat2 - lat1;
+      const dLng = lng2 - lng1;
+      const ctrlLat = midLat + Math.abs(dLng) * curvature + 0.65;
+      const ctrlLng = midLng - dLat * curvature * 0.35;
+
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const inv = 1 - t;
+        pts.push([
+          inv * inv * lat1 + 2 * inv * t * ctrlLat + t * t * lat2,
+          inv * inv * lng1 + 2 * inv * t * ctrlLng + t * t * lng2
+        ]);
+      }
+      return pts;
+    }
+
+    function drawMainRoutes() {
+      for (let i = 1; i < STOPS.length; i++) {
+        const from = STOPS[i - 1];
+        const to = STOPS[i];
+        const p1 = [from.lat, from.lng];
+        const p2 = [to.lat, to.lng];
+
+        let coords = [p1, p2];
+        let style = { color: "#DC2626", weight: 3.5, opacity: 0.9 };
+        let midClass = "mode-rail";
+
+        if (to.transitMode === "flight") {
+          coords = createCurvedArc(p1, p2, 0.24, 36);
+          style = { color: "#2563EB", weight: 3, opacity: 0.92, dashArray: "8, 8" };
+          midClass = "mode-flight";
+        } else if (to.transitMode === "trek") {
+          style = { color: "#059669", weight: 3.5, opacity: 0.94 };
+          midClass = "mode-trek";
+        }
+
+        const line = L.polyline(coords, style).addTo(map);
+        const tooltipHtml = `
+          <div class="font-semibold">${from.name} → ${to.name}</div>
+          <div class="text-stone-300 text-[10.5px] mt-0.5">${to.transitSummary}</div>
+        `;
+        line.bindTooltip(tooltipHtml, { sticky: true, className: "custom-route-tooltip" });
+
+        // Midpoint route duration pill
+        const midPt = coords[Math.floor(coords.length / 2)];
+        const midIcon = L.divIcon({
+          className: "",
+          html: `<div class="transit-mid-pill ${midClass}">${to.transitPill}</div>`,
+          iconSize: [58, 22],
+          iconAnchor: [29, 11]
+        });
+        const midMarker = L.marker(midPt, { icon: midIcon, zIndexOffset: 220 });
+        midMarker.bindTooltip(tooltipHtml, { direction: "top", offset: [0, -10], className: "custom-route-tooltip" });
+        midMarker.on("click", () => selectStop(to.id));
+        midpointMarkersGroup.addLayer(midMarker);
+
+        routeLayers.push({ toId: to.id, line, baseStyle: style });
+      }
+    }
+
+    function drawMainMarkers() {
+      STOPS.forEach((stop) => {
+        const icon = L.divIcon({
+          className: "",
+          html: `
+            <div id="marker-wrap-${stop.id}" class="photo-marker-anchor">
+              <div class="photo-circle">
+                <div class="photo-fallback">${SVG_ICONS[stop.svgType] || SVG_ICONS.mountain}</div>
+                <img id="marker-img-${stop.id}" class="photo-img-layer" alt="${stop.name}" />
+              </div>
+              <span class="marker-seq-pill">${stop.num}</span>
+              <div class="marker-label pos-${stop.labelPos || 'bottom'}">${stop.name.split(',')[0]}</div>
+            </div>
+          `,
+          iconSize: [38, 38],
+          iconAnchor: [19, 19]
+        });
+        const marker = L.marker([stop.lat, stop.lng], { icon, zIndexOffset: 400 + stop.num }).addTo(map);
+        marker.on("click", () => selectStop(stop.id));
+      });
+    }
+
+    function drawSpokes() {
+      SPOKES.forEach((spoke) => {
+        const parent = STOPS.find(s => s.id === spoke.parentId);
+        if (!parent) return;
+
+        const line = L.polyline([[parent.lat, parent.lng], [spoke.lat, spoke.lng]], {
+          color: "#D97706",
+          weight: 2.5,
+          opacity: 0.92,
+          dashArray: "4, 6"
+        });
+        line.bindTooltip(`<strong>Day Trip:</strong> ${parent.name} → ${spoke.name} (${spoke.transitSummary})`, {
+          sticky: true,
+          className: "custom-route-tooltip"
+        });
+        spokeLayersGroup.addLayer(line);
+
+        const icon = L.divIcon({
+          className: "",
+          html: `
+            <div id="marker-wrap-${spoke.id}" class="photo-marker-anchor is-spoke">
+              <div class="photo-circle">
+                <div class="photo-fallback">${SVG_ICONS[spoke.svgType] || SVG_ICONS.temple}</div>
+                <img id="marker-img-${spoke.id}" class="photo-img-layer" alt="${spoke.name}" />
+              </div>
+              <div class="marker-label pos-${spoke.labelPos || 'bottom'}">${spoke.name}</div>
+            </div>
+          `,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+        const marker = L.marker([spoke.lat, spoke.lng], { icon, zIndexOffset: 300 });
+        marker.on("click", () => selectStop(spoke.id));
+        spokeLayersGroup.addLayer(marker);
+      });
+    }
+
+    function fitAllStops() {
+      const allHubCoords = STOPS.map(s => [s.lat, s.lng]);
+      const isDesktop = window.innerWidth >= 768;
+      map.fitBounds(allHubCoords, {
+        paddingTopLeft: [45, 45],
+        paddingBottomRight: isDesktop ? [265, 45] : [45, 80],
+        maxZoom: 6
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 6. SIDEBAR ITINERARY RENDERING (4 PHASES + NESTED SPOKE CHIPS)
+     * =========================================================================
+     */
+    function renderItinerary() {
+      const container = document.getElementById("itineraryList");
+      const q = state.searchQuery.trim().toLowerCase();
+      let html = "";
+      let totalMatched = 0;
+
+      PHASES.forEach((phase) => {
+        const phaseStops = STOPS.filter((stop) => {
+          if (stop.phaseId !== phase.id) return false;
+          if (state.activeFilter !== "all" && !stop.categories.includes(state.activeFilter)) return false;
+          if (q) {
+            const spokeNames = (stop.spokeIds || []).map(sid => findItemById(sid)?.name || "").join(" ");
+            const haystack = [
+              stop.name, stop.region, stop.summary, stop.transitSummary,
+              stop.climateNote, spokeNames, ...stop.experiences
+            ].join(" ").toLowerCase();
+            return haystack.includes(q);
+          }
+          return true;
+        });
+
+        if (phaseStops.length === 0) return;
+        totalMatched += phaseStops.length;
+        const isCollapsed = !!state.collapsedPhases[phase.id] && !q;
+
+        html += `
+          <section>
+            <button onclick="togglePhase(${phase.id})" class="w-full flex items-center justify-between text-left mb-2.5 group">
+              <div>
+                <h2 class="font-display font-bold text-[14.5px] text-stone-900 group-hover:text-red-600 transition leading-snug">${phase.title}</h2>
+                <span class="text-[11px] font-medium text-stone-400">${phase.days} • ${phaseStops.length} ${phaseStops.length === 1 ? 'hub' : 'hubs'}</span>
+              </div>
+              <span class="text-stone-400 group-hover:text-stone-800 transition transform ${isCollapsed ? '-rotate-90' : ''}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="space-y-2.5 ${isCollapsed ? 'hidden' : ''}">
+              ${phaseStops.map(stop => renderStopCard(stop)).join("")}
+            </div>
+          </section>
+        `;
+      });
+
+      if (totalMatched === 0) {
+        html = `
+          <div class="text-center py-10 px-4">
+            <div class="text-3xl mb-2">🗺️</div>
+            <p class="text-sm font-semibold text-stone-700">No stops match "${state.searchQuery}"</p>
+            <p class="text-xs text-stone-400 mt-1">Try searching "Great Wall", "Avatar", "Panda", or "Grottoes".</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      // Apply any already-loaded photos immediately to newly rendered cards
+      STOPS.forEach(s => {
+        const cached = state.photoCache[s.wikiPhotos[0]];
+        if (cached && cached.url) applyPhotoToDOM(s.id, cached.url);
+      });
+    }
+
+    function renderStopCard(stop) {
+      const isActive = state.activeId === stop.id;
+      const spokeChips = (stop.spokeIds || []).map(sid => {
+        const sp = SPOKES.find(x => x.id === sid);
+        const spActive = state.activeId === sid;
+        return `
+          <button
+            onclick="event.stopPropagation(); selectStop('${sp.id}')"
+            class="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border transition ${
+              spActive
+                ? 'bg-amber-600 text-white border-amber-600'
+                : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300/80'
+            }"
+          >
+            <span>📍</span><span>${sp.name}</span>
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div
+          id="card-${stop.id}"
+          onclick="selectStop('${stop.id}')"
+          class="cursor-pointer rounded-2xl p-3 transition border ${
+            isActive
+              ? 'bg-blushHover border-red-500 ring-2 ring-red-500/20 shadow-sm'
+              : 'bg-blush hover:bg-blushHover border-orange-200/50'
+          }"
+        >
+          <div class="flex items-start gap-3">
+            <!-- 54px Circular Photo Thumbnail with Inline SVG Fallback -->
+            <div class="relative shrink-0 mt-0.5">
+              <div class="w-[54px] h-[54px] rounded-full overflow-hidden border-2 border-white shadow-sm relative bg-slate-700">
+                <div class="photo-fallback">${SVG_ICONS[stop.svgType] || SVG_ICONS.mountain}</div>
+                <img id="card-img-${stop.id}" class="photo-img-layer" alt="${stop.name}" />
+              </div>
+              <span class="absolute -top-1 -left-1 w-5 h-5 rounded-full ${isActive ? 'bg-red-600' : 'bg-stone-900'} text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-white z-10">
+                ${stop.num}
+              </span>
+            </div>
+
+            <!-- Card Body -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <h3 class="font-display font-bold text-sm text-stone-900 truncate">${stop.name}</h3>
+                <span class="shrink-0 text-[10px] font-semibold text-stone-600 bg-white/90 px-2 py-0.5 rounded-full border border-stone-200/80">
+                  ${stop.daysLabel}
+                </span>
+              </div>
+
+              <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/90 text-stone-700 border border-stone-200/70">
+                  ${stop.tempPill}
+                </span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  stop.transitMode === 'flight' ? 'bg-blue-100 text-blue-800'
+                  : stop.transitMode === 'trek' ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-red-50 text-red-700'
+                }">
+                  ${stop.transitPill}
+                </span>
+              </div>
+
+              <p class="text-xs text-stone-600 mt-1.5 line-clamp-2 leading-snug">${stop.summary}</p>
+            </div>
+          </div>
+
+          ${spokeChips ? `
+            <div class="mt-2.5 pt-2 border-t border-orange-200/50 flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700/80">Day Trips:</span>
+              ${spokeChips}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    window.togglePhase = function(phaseId) {
+      state.collapsedPhases[phaseId] = !state.collapsedPhases[phaseId];
+      renderItinerary();
+    };
+
+    /**
+     * =========================================================================
+     * 7. SELECT STOP & FLOATING DESTINATION DETAIL DRAWER
+     * =========================================================================
+     */
+    window.selectStop = function(id, fromTour = false) {
+      if (!fromTour && state.touring) exitTour();
+
+      const item = findItemById(id);
+      if (!item) return;
+
+      state.activeId = id;
+
+      document.querySelectorAll(".photo-marker-anchor").forEach(el => el.classList.remove("is-active"));
+      const wrap = document.getElementById(`marker-wrap-${id}`);
+      if (wrap) wrap.classList.add("is-active");
+
+      routeLayers.forEach(r => {
+        if (r.toId === id) {
+          r.line.setStyle({ weight: 5.5, opacity: 1 });
+          r.line.bringToFront();
+        } else {
+          r.line.setStyle(r.baseStyle);
+        }
+      });
+
+      const targetZoom = item.parentId ? 8 : 7;
+      map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), targetZoom), {
+        duration: 0.85,
+        easeLinearity: 0.25
+      });
+
+      renderItinerary();
+      const cardEl = document.getElementById(`card-${id}`);
+      if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      openDetailDrawer(item);
+    };
+
+    function openDetailDrawer(item) {
+      document.getElementById("detailDrawer").classList.remove("drawer-hidden");
+      const isSpoke = !!item.parentId;
+      const phase = !isSpoke ? PHASES.find(p => p.id === item.phaseId) : null;
+
+      document.getElementById("detailStopBadge").textContent = isSpoke ? "Day-Trip Spoke" : `Stop ${item.num} of 14`;
+      document.getElementById("detailClimateBadge").textContent = isSpoke ? item.region : item.tempPill;
+      document.getElementById("detailPhaseName").textContent = isSpoke ? `Spoke from ${findItemById(item.parentId).name}` : phase.title;
+      document.getElementById("detailTitle").textContent = item.name;
+      document.getElementById("detailDays").textContent = `${item.daysLabel} • ${item.climateNote}`;
+
+      document.getElementById("detailTransitIcon").textContent = isSpoke ? "🚆" : item.transitIcon;
+      document.getElementById("detailTransitTitle").textContent = item.transitSummary;
+      document.getElementById("detailTransitMeta").textContent = item.transitDetail;
+      document.getElementById("detailSummerTip").textContent = item.summerTip;
+
+      updateDetailCostDisplay(item);
+
+      // Hero photo & SVG fallback
+      const heroImg = document.getElementById("detailHeroImg");
+      const heroFallback = document.getElementById("detailHeroFallback");
+      delete heroImg.dataset.userSelected;
+      heroFallback.innerHTML = SVG_ICONS[item.svgType] || SVG_ICONS.mountain;
+
+      setPhoto(heroImg, state.photoCache[item.wikiPhotos[0]]?.url);
+
+      renderDetailGallery(item);
+
+      // Attached Spokes
+      const spokesSection = document.getElementById("detailSpokesSection");
+      const spokesList = document.getElementById("detailSpokesList");
+      if (item.spokeIds && item.spokeIds.length > 0) {
+        spokesSection.classList.remove("hidden");
+        spokesList.innerHTML = item.spokeIds.map(sid => {
+          const sp = SPOKES.find(x => x.id === sid);
+          return `
+            <button onclick="selectStop('${sp.id}')" class="w-full text-left bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-xl px-3 py-2 flex items-center justify-between transition">
+              <div>
+                <div class="text-xs font-bold text-amber-950">${sp.name}</div>
+                <div class="text-[11px] text-amber-800">${sp.transitSummary}</div>
+              </div>
+              <span class="text-xs font-bold text-amber-700">View →</span>
+            </button>
+          `;
+        }).join("");
+      } else if (isSpoke) {
+        const parent = findItemById(item.parentId);
+        spokesSection.classList.remove("hidden");
+        spokesList.innerHTML = `
+          <button onclick="selectStop('${parent.id}')" class="w-full text-left bg-stone-100 hover:bg-stone-200 border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold text-stone-800 transition">
+            ← Return to ${parent.name} Hub
+          </button>
+        `;
+      } else {
+        spokesSection.classList.add("hidden");
+      }
+
+      // Experiences checklist
+      const expContainer = document.getElementById("detailExperiences");
+      expContainer.innerHTML = item.experiences.map((text, idx) => {
+        const key = `${item.id}-${idx}`;
+        const checked = !!state.checkedExperiences[key];
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-50 hover:bg-blush border border-stone-200/60 cursor-pointer transition">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleExperience('${key}')" class="mt-0.5 rounded border-stone-300 text-stone-900 focus:ring-0" />
+            <span class="text-xs font-medium ${checked ? 'line-through text-stone-400' : 'text-stone-800'} leading-snug">${text}</span>
+          </label>
+        `;
+      }).join("");
+
+      // Prev / Next Stop buttons
+      const prevBtn = document.getElementById("prevStopBtn");
+      const nextBtn = document.getElementById("nextStopBtn");
+      if (!isSpoke) {
+        const idx = STOPS.findIndex(s => s.id === item.id);
+        const prev = idx > 0 ? STOPS[idx - 1] : null;
+        const next = idx < STOPS.length - 1 ? STOPS[idx + 1] : null;
+
+        prevBtn.disabled = !prev;
+        prevBtn.classList.toggle("opacity-40", !prev);
+        document.getElementById("prevStopLabel").textContent = prev ? prev.name.split(',')[0] : "Start";
+        prevBtn.onclick = () => prev && selectStop(prev.id);
+
+        nextBtn.disabled = !next;
+        nextBtn.classList.toggle("opacity-40", !next);
+        document.getElementById("nextStopLabel").textContent = next ? next.name.split(',')[0] : "Finale";
+        nextBtn.onclick = () => next && selectStop(next.id);
+      } else {
+        const parent = findItemById(item.parentId);
+        prevBtn.disabled = false;
+        prevBtn.classList.remove("opacity-40");
+        document.getElementById("prevStopLabel").textContent = parent.name.split(',')[0];
+        prevBtn.onclick = () => selectStop(parent.id);
+
+        nextBtn.disabled = true;
+        nextBtn.classList.add("opacity-40");
+        document.getElementById("nextStopLabel").textContent = "Day Trip";
+      }
+    }
+
+    function renderDetailGallery(item) {
+      if (!item) return;
+      const gallery = document.getElementById("detailGallery");
+      gallery.innerHTML = item.wikiPhotos.map((key) => {
+        const cached = state.photoCache[key];
+        const label = (cached?.title || key.replace(/_/g, " ")).replace(/\(.*\)/, "").trim().slice(0, 22);
+        return `
+          <button
+            data-photo-key="${key}"
+            onclick="swapHeroPhoto(this.dataset.photoKey)"
+            class="shrink-0 flex items-center gap-2 pr-2.5 pl-1 py-1 rounded-full bg-white hover:bg-blush border border-stone-200 transition text-left"
+          >
+            <span class="relative w-7 h-7 rounded-full overflow-hidden shrink-0 border border-stone-200 bg-slate-700">
+              <span class="photo-fallback">${SVG_ICONS[item.svgType] || SVG_ICONS.mountain}</span>
+              <img class="photo-img-layer" alt="" />
+            </span>
+            <span class="text-[11px] font-medium text-stone-700 whitespace-nowrap">${label}</span>
+          </button>
+        `;
+      }).join("");
+      gallery.querySelectorAll("[data-photo-key]").forEach(btn => {
+        setPhoto(btn.querySelector("img"), state.photoCache[btn.dataset.photoKey]?.url);
+      });
+    }
+
+    window.swapHeroPhoto = function(wikiKey) {
+      const cached = state.photoCache[wikiKey];
+      if (!cached || !cached.url) return;
+      const hero = document.getElementById("detailHeroImg");
+      setPhoto(hero, cached.url);
+      hero.dataset.userSelected = "true";
+    };
+
+    window.toggleExperience = function(key) {
+      state.checkedExperiences[key] = !state.checkedExperiences[key];
+      if (state.activeId) openDetailDrawer(findItemById(state.activeId));
+    };
+
+    function updateDetailCostDisplay(item) {
+      if (!item) return;
+      const cost = state.budgetMode === "solo" ? item.lodgingSolo : item.lodgingPartner;
+      document.getElementById("detailNightlyCost").textContent = `~$${cost}/nt`;
+      document.getElementById("detailCostModeLabel").textContent =
+        state.budgetMode === "solo" ? "Solo Hostel / Guesthouse Mix" : "Partner Split (3–4★ Hotel per person)";
+    }
+
+    /**
+     * =========================================================================
+     * 8. SOLO MIX ($4,986) VS. PARTNER SPLIT ($4,870) BUDGET CALCULATOR
+     * =========================================================================
+     */
+    function updateBudgetUI() {
+      const isSolo = state.budgetMode === "solo";
+      document.getElementById("modeSoloBtn").className = isSolo
+        ? "px-2.5 py-1 rounded-full bg-stone-900 text-white transition"
+        : "px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition";
+      document.getElementById("modePartnerBtn").className = !isSolo
+        ? "px-2.5 py-1 rounded-full bg-stone-900 text-white transition"
+        : "px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition";
+
+      // Int'l $1,350 + Food $960 + Domestic $696 + Attractions $440 = $3,446
+      const base = 1350 + 960 + 696 + 440;
+      const lodging = isSolo ? 1540 : 1424;
+      const total = base + lodging; // $4,986 Solo | $4,870 Partner
+      const pct = Math.min(100, Math.round((total / 5000) * 100));
+
+      document.getElementById("budgetPillTotal").textContent = `$${total.toLocaleString()}`;
+      document.getElementById("lodgingLabel").textContent = isSolo
+        ? "Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)"
+        : "Lodging (Split 3–4★ Hotels & Courtyards, 59 nts)";
+      document.getElementById("lodgingCost").textContent = `$${lodging.toLocaleString()}`;
+      document.getElementById("budgetTotalValue").textContent = `$${total.toLocaleString()} / $5,000`;
+      document.getElementById("budgetProgressBar").style.width = `${pct}%`;
+      document.getElementById("budgetStatusText").textContent = `$${(5000 - total).toLocaleString()} under $5k`;
+      document.getElementById("budgetNote").textContent = isSolo
+        ? "Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms across 59 nights."
+        : "Partner Split: splits 3–4★ Chinese hotels & boutique courtyards across 59 nights.";
+
+      if (state.activeId) updateDetailCostDisplay(findItemById(state.activeId));
+    }
+
+    /**
+     * =========================================================================
+     * 9. TOUR ROUTE MODE (BOTTOM-CENTER BANNER WITH PAUSE / NEXT / PREV / EXIT)
+     * =========================================================================
+     */
+    function startTour() {
+      state.touring = true;
+      state.tourPaused = false;
+      state.tourIndex = 0;
+      document.getElementById("tourBtnIcon").textContent = "⏹";
+      document.getElementById("tourBtnText").textContent = "Stop Tour";
+      document.getElementById("tourBanner").classList.remove("hidden");
+      document.getElementById("tourPauseBtn").textContent = "Pause";
+      showTourStep(0);
+    }
+
+    function showTourStep(index) {
+      if (!state.touring) return;
+      clearTimeout(state.tourTimer);
+      state.tourIndex = Math.max(0, Math.min(STOPS.length - 1, index));
+      const stop = STOPS[state.tourIndex];
+
+      selectStop(stop.id, true);
+
+      let cumKm = 0;
+      for (let i = 0; i <= state.tourIndex; i++) cumKm += STOPS[i].distanceKm;
+      const cumMi = Math.round(cumKm * 0.621371);
+
+      document.getElementById("hudDistanceKm").textContent = `${cumKm.toLocaleString()} km`;
+      document.getElementById("hudDistanceMi").textContent = `${cumMi.toLocaleString()} mi`;
+      document.getElementById("hudTourLegLabel").textContent = `Stop ${stop.num}/14`;
+
+      document.getElementById("tourBannerIcon").textContent = stop.transitIcon;
+      document.getElementById("tourBannerTitle").textContent = `Stop ${stop.num}: ${stop.name} (${stop.daysLabel})`;
+      document.getElementById("tourBannerSub").textContent = `${stop.transitSummary} • ${cumKm.toLocaleString()} km cumulative`;
+
+      if (!state.tourPaused) {
+        if (state.tourIndex < STOPS.length - 1) {
+          state.tourTimer = setTimeout(() => showTourStep(state.tourIndex + 1), 2900);
+        } else {
+          state.tourTimer = setTimeout(() => {
+            exitTour();
+            fitAllStops();
+          }, 3200);
+        }
+      }
+    }
+
+    function togglePauseTour() {
+      if (!state.touring) return;
+      state.tourPaused = !state.tourPaused;
+      const btn = document.getElementById("tourPauseBtn");
+      if (state.tourPaused) {
+        clearTimeout(state.tourTimer);
+        btn.textContent = "Resume";
+      } else {
+        btn.textContent = "Pause";
+        if (state.tourIndex < STOPS.length - 1) {
+          state.tourTimer = setTimeout(() => showTourStep(state.tourIndex + 1), 1600);
+        }
+      }
+    }
+
+    function exitTour() {
+      state.touring = false;
+      state.tourPaused = false;
+      clearTimeout(state.tourTimer);
+      document.getElementById("tourBtnIcon").textContent = "▶";
+      document.getElementById("tourBtnText").textContent = "Tour Route";
+      document.getElementById("tourBanner").classList.add("hidden");
+      document.getElementById("hudDistanceKm").textContent = "~7,840 km";
+      document.getElementById("hudDistanceMi").textContent = "4,870 mi";
+      document.getElementById("hudTourLegLabel").textContent = "HKG → PVG";
+    }
+
+    /**
+     * =========================================================================
+     * 10. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    function bindEvents() {
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle("hidden", !state.searchQuery);
+        renderItinerary();
+      });
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.searchQuery = "";
+        clearBtn.classList.add("hidden");
+        renderItinerary();
+      });
+
+      document.querySelectorAll(".filter-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-chip").forEach(b => {
+            b.className = "filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition";
+          });
+          btn.className = "filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition";
+          renderItinerary();
+        });
+      });
+
+      document.getElementById("modeSoloBtn").addEventListener("click", () => {
+        state.budgetMode = "solo";
+        updateBudgetUI();
+      });
+      document.getElementById("modePartnerBtn").addEventListener("click", () => {
+        state.budgetMode = "partner";
+        updateBudgetUI();
+      });
+
+      const toggleBudget = () => {
+        document.getElementById("budgetDetails").classList.toggle("hidden");
+        document.getElementById("budgetChevronIcon").classList.toggle("rotate-180");
+      };
+      document.getElementById("expandBudgetChevron").addEventListener("click", toggleBudget);
+      document.getElementById("toggleBudgetBtn").addEventListener("click", toggleBudget);
+
+      // Collapsible HUD button
+      document.getElementById("collapseHudBtn").addEventListener("click", () => {
+        state.hudCollapsed = !state.hudCollapsed;
+        document.getElementById("hudBody").classList.toggle("hidden", state.hudCollapsed);
+        document.getElementById("collapseHudBtn").textContent = state.hudCollapsed ? "+" : "−";
+      });
+
+      // 4-Button Keyless Basemap Switcher
+      document.querySelectorAll(".basemap-btn").forEach(btn => {
+        btn.addEventListener("click", () => setBasemap(btn.dataset.basemap));
+      });
+
+      // Map Zoom & Reset View
+      document.getElementById("zoomInBtn").addEventListener("click", () => map.zoomIn());
+      document.getElementById("zoomOutBtn").addEventListener("click", () => map.zoomOut());
+      document.getElementById("fitRouteBtn").addEventListener("click", () => {
+        exitTour();
+        fitAllStops();
+      });
+
+      // Tour Mode Controls
+      document.getElementById("tourRouteBtn").addEventListener("click", () => {
+        if (state.touring) exitTour();
+        else startTour();
+      });
+      document.getElementById("tourPauseBtn").addEventListener("click", togglePauseTour);
+      document.getElementById("tourPrevBtn").addEventListener("click", () => {
+        if (state.tourIndex > 0) showTourStep(state.tourIndex - 1);
+      });
+      document.getElementById("tourNextBtn").addEventListener("click", () => {
+        if (state.tourIndex < STOPS.length - 1) showTourStep(state.tourIndex + 1);
+      });
+      document.getElementById("tourExitBtn").addEventListener("click", () => {
+        exitTour();
+        fitAllStops();
+      });
+
+      // Day-Trip Spokes toggle
+      const spokesBtn = document.getElementById("toggleSpokesBtn");
+      spokesBtn.addEventListener("click", () => {
+        state.showSpokes = !state.showSpokes;
+        if (state.showSpokes) {
+          spokeLayersGroup.addTo(map);
+          spokesBtn.textContent = "Spokes: ON";
+          spokesBtn.className = "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap";
+        } else {
+          map.removeLayer(spokeLayersGroup);
+          spokesBtn.textContent = "Spokes: OFF";
+          spokesBtn.className = "bg-stone-100 hover:bg-stone-200 text-stone-600 border border-stone-200 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap";
+        }
+      });
+
+      // Close Detail Drawer
+      document.getElementById("closeDetailBtn").addEventListener("click", () => {
+        document.getElementById("detailDrawer").classList.add("drawer-hidden");
+        document.querySelectorAll(".photo-marker-anchor").forEach(el => el.classList.remove("is-active"));
+        state.activeId = null;
+        renderItinerary();
+      });
+
+      // Mobile bottom sheet toggle
+      document.getElementById("mobileHandle").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("mobile-collapsed");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initMap();
+      renderItinerary();
+      updateBudgetUI();
+      bindEvents();
+      batchFetchPhotos();
+    });
+  </script>
+</body>
+</html>
