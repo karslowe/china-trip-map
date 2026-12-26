@@ -164,3 +164,30 @@ test("domestic flights and nearby bookings follow the stays", () => {
   mentions("a-panda", day("chengdu", 1));
   for (const id of ["t-wulong", "t-dazu"]) assert.ok(find(tasks, id).by < T.addDays(start, T.STAYS.find((s) => s.id === "chongqing").to), id);
 });
+
+test("Alipay is set up before Ctrip, which needs it to pay", () => {
+  const tasks = T.buildTasks(T.DEFAULT_START);
+  const alipay = find(tasks, "s-pay"), ctrip = find(tasks, "l-ctrip");
+  assert.ok(alipay.by < ctrip.by);
+  const firstHotel = find(tasks, "l-hk");
+  assert.ok(ctrip.by < firstHotel.by);
+});
+
+test("every place on the map has one sourced drone label", () => {
+  const rules = mapData("DRONE_RULES");
+  const places = [...STOPS, ...SPOKES].map((p) => p.id);
+  assert.deepEqual(rules.map((r) => r.id).sort(), [...places].sort());
+  for (const r of rules) {
+    assert.match(r.status, /^(banned|permission|partial|unknown)$/, r.id);
+    assert.ok(r.note.length > 20, r.id);
+    assert.match(r.source[1], /^https?:\/\//, r.id);
+    assert.equal(typeof r.official, "boolean", r.id);
+  }
+});
+
+test("the map warns that drones can't be carried into Beijing", () => {
+  const beijing = mapData("DRONE_RULES").find((r) => r.id === "beijing");
+  assert.equal(beijing.status, "banned");
+  assert.match(beijing.note, /bring/i);
+  assert.match(html, /id="droneLegend"[\s\S]{0,1500}Beijing/);
+});

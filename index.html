@@ -172,6 +172,37 @@
       pointer-events: none;
       transition: background-color 0.2s ease, transform 0.2s ease;
     }
+    /* Drone rule badge: colour plus a symbol, so it doesn't rely on colour alone */
+    .drone-badge {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drone-banned     { background: #B91C1C; }
+    .drone-permission { background: #B45309; }
+    .drone-partial    { background: #1D4ED8; }
+    .drone-unknown    { background: #57534E; }
+    .photo-marker-anchor .drone-badge {
+      position: absolute;
+      bottom: -4px;
+      left: -6px;
+      border: 1.5px solid #FFFFFF;
+      box-sizing: content-box;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .photo-marker-anchor .drone-badge.on-right { left: auto; right: -6px; }
+    .drones-hidden .drone-only { display: none !important; }
+
     .photo-marker-anchor.is-active .marker-seq-pill {
       background: #DC2626;
       transform: scale(1.1);
@@ -466,6 +497,21 @@
             ⌖
           </button>
         </div>
+
+        <!-- Drone Rules Legend & Toggle -->
+        <div id="droneLegend" class="pt-2 border-t border-stone-200/70">
+          <div class="flex items-center justify-between">
+            <div class="text-[9.5px] uppercase tracking-wider font-bold text-stone-500">Drone Rules</div>
+            <button id="toggleDronesBtn" aria-pressed="true" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition">Labels: ON</button>
+          </div>
+          <div class="drone-only mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 text-[10.5px] text-stone-600">
+            <div class="flex items-center gap-1.5"><span class="drone-badge drone-banned">✕</span><span>Banned</span></div>
+            <div class="flex items-center gap-1.5"><span class="drone-badge drone-partial">◐</span><span>Some areas</span></div>
+            <div class="flex items-center gap-1.5"><span class="drone-badge drone-permission">!</span><span>Permission</span></div>
+            <div class="flex items-center gap-1.5"><span class="drone-badge drone-unknown">?</span><span>No rule found</span></div>
+          </div>
+          <p class="drone-only mt-1.5 text-[10.5px] font-semibold text-red-700 leading-snug">You can't bring a drone into Beijing, even in transit.</p>
+        </div>
       </div>
     </div>
 
@@ -547,6 +593,24 @@
         <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3">
           <div class="text-[10px] uppercase tracking-wider font-bold text-amber-900 mb-1">☀️ Insider Summer Tip</div>
           <p id="detailSummerTip" class="text-xs text-amber-950/90 leading-relaxed"></p>
+        </div>
+
+        <!-- Drone Rules -->
+        <div id="detailDrone" class="drone-only bg-stone-50 border border-stone-200 rounded-2xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="text-[10px] uppercase tracking-wider font-bold text-stone-500">Drone Rules</div>
+            <div class="flex items-center gap-1.5">
+              <span id="detailDroneBadge" class="drone-badge"></span>
+              <span id="detailDroneStatus" class="text-xs font-bold text-stone-900"></span>
+            </div>
+          </div>
+          <p id="detailDroneNote" class="text-xs text-stone-700 leading-relaxed"></p>
+          <p id="detailDroneGeneral" class="text-xs text-stone-600 leading-relaxed mt-1.5"></p>
+          <p class="text-[11px] text-stone-500 mt-1.5">
+            <span id="detailDroneSourceType"></span>
+            <a id="detailDroneSource" target="_blank" rel="noopener" class="font-semibold text-stone-700 underline"></a>.
+            Checked Dec 26, 2026.
+          </p>
         </div>
 
         <!-- Attached Day-Trip Spokes -->
@@ -1042,6 +1106,81 @@
       }
     ];
 
+    // Drone rules, checked Dec 26, 2026. "unknown" means no rule was found, not that flying is allowed.
+    const DRONE_STATUS = {
+      banned: { label: "Banned", symbol: "✕" },
+      permission: { label: "Permission needed", symbol: "!" },
+      partial: { label: "Some areas banned", symbol: "◐" },
+      unknown: { label: "No rule found", symbol: "?" }
+    };
+    const DRONE_RULES = [
+      { id: "hk", status: "partial", official: true,
+        note: "Victoria Peak and Victoria Harbour are restricted zones, even for small drones. Elsewhere, check the official drone map. Drones over 250 g must be registered first.",
+        source: ["Hong Kong Civil Aviation Department", "https://www.cad.gov.hk/documents/egn202226364991.pdf"] },
+      { id: "guilin", status: "unknown", official: true,
+        note: "No permanent ban found, but the city banned all drones, including in Yangshuo, from Dec 20 to 30, 2026. Check for new notices before you fly.",
+        source: ["Guilin city notice", "https://epaper.guilinlife.com/glrbh5/glrb/20261218/Articel02007NR.htm"] },
+      { id: "dali", status: "partial", official: false,
+        note: "Dali Old Town, the Three Pagodas, the water off Shuanglang and the airport area are reported as no-fly.",
+        source: ["Anxinfei drone site", "http://www.anxinfei.com/news/zhishi/9638.html"] },
+      { id: "lijiang", status: "partial", official: false,
+        note: "Lijiang Old Town, Black Dragon Pool, part of Jade Dragon Snow Mountain and the airport area are reported as no-fly.",
+        source: ["Anxinfei drone site", "http://www.anxinfei.com/news/zhishi/9638.html"] },
+      { id: "tlg", status: "unknown", official: true,
+        note: "No drone rule found for the gorge itself. Ask the scenic area before flying.",
+        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
+      { id: "shangrila", status: "unknown", official: true,
+        note: "No rule found for Songzanlin Monastery, Napa Lake or Pudacuo. Major protected monuments are controlled airspace, so ask before flying near the monastery.",
+        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
+      { id: "chengdu", status: "partial", official: true,
+        note: "The Panda Base bans bringing or flying a drone. No rule was found for the rest of the city.",
+        source: ["Chengdu Panda Base", "https://www.panda.org.cn/cn/service/notice"] },
+      { id: "chongqing", status: "partial", official: true,
+        note: "The city publishes a list of no-fly areas. Check it before flying near the rivers or Hongyadong.",
+        source: ["Chongqing city government", "https://www.cq.gov.cn/ywdt/jrcq/202501/t20250127_14243613.html"] },
+      { id: "zhangjiajie", status: "unknown", official: false,
+        note: "Sources disagree about the forest park, and no official rule was found. Ask staff at each park before flying.",
+        source: ["China Travel Decisions", "https://chinatraveldecisions.com/zhangjiajie-national-forest-park-drone-rules-2026"] },
+      { id: "xian", status: "permission", official: false,
+        note: "The Terracotta Warriors are in controlled airspace, and police fined someone for flying there in October 2026. The museum is also reported to ban bringing one in.",
+        source: ["SkyFamily aviation news", "https://skyfamily.com.cn/news/1/4361.html"] },
+      { id: "pingyao", status: "unknown", official: true,
+        note: "No local rule found. Major protected monuments are controlled airspace, so assume the walled city needs permission.",
+        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
+      { id: "datong", status: "banned", official: false,
+        note: "Datong is inside the 300 km no-fly zone around Beijing. Leisure flights there aren't normally approved.",
+        source: ["General aviation news on NetEase", "https://c.m.163.com/news/a/L7BTMS620515AQGM.html"] },
+      { id: "beijing", status: "banned", official: true,
+        note: "You can't fly, keep or bring a drone or its main parts anywhere in Beijing, even if you're only changing trains. Police can take it and fine you 500 to 5,000 yuan.",
+        source: ["Beijing drone regulation", "https://www.bjrd.gov.cn/zyfb/202609/t20260913_4861581.html"] },
+      { id: "shanghai", status: "permission", official: true,
+        note: "Everything inside the Outer Ring, including the Bund, needs approval, requested by noon the day before. The city's system only takes Chinese phone numbers.",
+        source: ["Shanghai city government", "http://www.shanghai.gov.cn/spjd/20260615/9d198772758a497bafbfc815aabdc381.html"] },
+      { id: "leshan", status: "unknown", official: true,
+        note: "No rule found for the Giant Buddha. Major protected monuments are controlled airspace, so assume it needs permission.",
+        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
+      { id: "wulong", status: "unknown", official: true,
+        note: "No rule found for the Three Natural Bridges. Ask the scenic area before flying.",
+        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
+      { id: "dazu", status: "unknown", official: true,
+        note: "No rule found for the carvings. Major protected monuments are controlled airspace, so assume they need permission.",
+        source: ["China's national drone regulation", "http://www.caac.gov.cn/XXGK/XXGK/FLFG/202401/t20240115_222642.html"] },
+      { id: "jinshanling", status: "banned", official: false,
+        note: "This part of the Great Wall is inside the 300 km no-fly zone around Beijing. You also can't carry a drone through Beijing to get here.",
+        source: ["General aviation news on NetEase", "https://c.m.163.com/news/a/L7BTMS620515AQGM.html"] },
+      { id: "suzhou", status: "unknown", official: true,
+        note: "No citywide rule found, but the city sets short bans during events. Assume the historic gardens need permission.",
+        source: ["Suzhou city notice", "https://www.suzhou.gov.cn/szsrmzf/mszx/202606/58b981d7ee6841a7bd3eee06926a1e61.shtml"] },
+      { id: "hangzhou", status: "permission", official: false,
+        note: "West Lake is a controlled no-fly area. Police seized a drone there in April 2026.",
+        source: ["Hangzhou news site", "https://ori.hangzhou.com.cn/ornews/content/2026-04/29/content_9214764.htm"] }
+    ];
+    const droneRule = (id) => DRONE_RULES.find((d) => d.id === id);
+    const droneBadge = (id, side = "") => {
+      const { status } = droneRule(id);
+      return `<span class="drone-badge drone-only drone-${status} ${side}" role="img" aria-label="Drones: ${DRONE_STATUS[status].label}">${DRONE_STATUS[status].symbol}</span>`;
+    };
+
     /**
      * =========================================================================
      * 3. APPLICATION STATE & 4 KEYLESS BASEMAPS (ZERO CARTO)
@@ -1356,6 +1495,7 @@
                 <img id="marker-img-${stop.id}" class="photo-img-layer" alt="${stop.name}" />
               </div>
               <span class="marker-seq-pill">${stop.num}</span>
+              ${droneBadge(stop.id, stop.labelPos === "left" ? "on-right" : "")}
               <div class="marker-label pos-${stop.labelPos || 'bottom'}">${stop.name.split(',')[0]}</div>
             </div>
           `,
@@ -1392,6 +1532,7 @@
                 <div class="photo-fallback">${SVG_ICONS[spoke.svgType] || SVG_ICONS.temple}</div>
                 <img id="marker-img-${spoke.id}" class="photo-img-layer" alt="${spoke.name}" />
               </div>
+              ${droneBadge(spoke.id, spoke.labelPos === "left" ? "on-right" : "")}
               <div class="marker-label pos-${spoke.labelPos || 'bottom'}">${spoke.name}</div>
             </div>
           `,
@@ -1542,6 +1683,9 @@
                 }">
                   ${stop.transitPill}
                 </span>
+                <span class="drone-only inline-flex items-center gap-1 text-[10px] font-semibold pl-0.5 pr-2 py-0.5 rounded-full bg-white/90 text-stone-700 border border-stone-200/70">
+                  ${droneBadge(stop.id)}Drones: ${DRONE_STATUS[droneRule(stop.id).status].label.toLowerCase()}
+                </span>
               </div>
 
               <p class="text-xs text-stone-600 mt-1.5 line-clamp-2 leading-snug">${stop.summary}</p>
@@ -1619,6 +1763,20 @@
       document.getElementById("detailSummerTip").textContent = item.summerTip;
 
       updateDetailCostDisplay(item);
+
+      const drone = droneRule(item.id);
+      const droneBadgeEl = document.getElementById("detailDroneBadge");
+      droneBadgeEl.className = `drone-badge drone-${drone.status}`;
+      droneBadgeEl.textContent = DRONE_STATUS[drone.status].symbol;
+      document.getElementById("detailDroneStatus").textContent = DRONE_STATUS[drone.status].label;
+      document.getElementById("detailDroneNote").textContent = drone.note;
+      document.getElementById("detailDroneGeneral").textContent = item.id === "hk" || drone.status === "banned"
+        ? ""
+        : "Mainland China also requires you to register any drone before flying, even one under 250 g.";
+      document.getElementById("detailDroneSourceType").textContent = drone.official ? "Official source:" : "Unofficial source:";
+      const droneSource = document.getElementById("detailDroneSource");
+      droneSource.textContent = drone.source[0];
+      droneSource.href = drone.source[1];
 
       // Hero photo & SVG fallback
       const heroImg = document.getElementById("detailHeroImg");
@@ -1957,6 +2115,13 @@
       });
 
       // Day-Trip Spokes toggle
+      const dronesBtn = document.getElementById("toggleDronesBtn");
+      dronesBtn.addEventListener("click", () => {
+        const hidden = document.body.classList.toggle("drones-hidden");
+        dronesBtn.textContent = hidden ? "Labels: OFF" : "Labels: ON";
+        dronesBtn.setAttribute("aria-pressed", String(!hidden));
+      });
+
       const spokesBtn = document.getElementById("toggleSpokesBtn");
       spokesBtn.addEventListener("click", () => {
         state.showSpokes = !state.showSpokes;
