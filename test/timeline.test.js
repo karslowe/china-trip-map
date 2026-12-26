@@ -7,8 +7,11 @@ const T = require("../timeline-tasks.js");
 const find = (tasks, id) => tasks.find((t) => t.id === id);
 
 const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
-const from = html.indexOf("const STOPS = [");
-const STOPS = eval(html.slice(html.indexOf("[", from), html.indexOf("\n    ];", from) + 6));
+const mapData = (name) => {
+  const from = html.indexOf(`const ${name} = [`);
+  return eval(html.slice(html.indexOf("[", from), html.indexOf("\n    ];", from) + 6));
+};
+const STOPS = mapData("STOPS"), PHASES = mapData("PHASES"), SPOKES = mapData("SPOKES");
 
 test("stays match the map's days, order and nightly rates", () => {
   const stays = [...T.STAYS].sort((a, b) => a.from - b.from);
@@ -83,7 +86,7 @@ function mapBudget(mode) {
   const source = html.slice(start, html.indexOf("\n    }\n", start) + 6);
   const els = {};
   const document = { getElementById: (id) => (els[id] ??= { style: {} }) };
-  new Function("document", "state", `${source}\nupdateBudgetUI();`)(document, { budgetMode: mode });
+  new Function("document", "state", "STOPS", `${source}\nupdateBudgetUI();`)(document, { budgetMode: mode }, STOPS);
   return els;
 }
 
@@ -91,7 +94,7 @@ test("the map's solo budget matches the timeline's", () => {
   const page = fs.readFileSync(path.join(__dirname, "../timeline.html"), "utf8");
   const amount = (label) => page.match(new RegExp(`<td>${label}[^<]*</td><td class="num">(\\$[\\d,]+)</td>`))[1];
   const total = amount("Total"), cap = page.match(/against a (\$[\d,]+) cap/)[1];
-  const rows = ["Flight", "China visa", "Lodging", "Food", "Trains and domestic flights", "Attractions"].map(amount);
+  const rows = ["Flight", "China visa", "Lodging", "Food", "Trains and domestic flights", "Attractions", "Chongqing day trips"].map(amount);
   const num = (s) => +s.replace(/[$,]/g, "");
   assert.equal(rows.reduce((sum, r) => sum + num(r), 0), num(total));
 
@@ -104,7 +107,7 @@ test("the map's solo budget matches the timeline's", () => {
   const expected = {
     budgetPillTotal: total,
     budgetTotalValue: `${total} / ${cap}`,
-    budgetStatusText: `$${num(cap) - num(total)} under ${cap}`
+    budgetStatusText: `$${Math.abs(num(cap) - num(total))} ${num(total) > num(cap) ? "over" : "under"} ${cap}`
   };
   for (const [id, text] of Object.entries(expected)) {
     assert.equal(live[id].textContent, text);
@@ -114,12 +117,50 @@ test("the map's solo budget matches the timeline's", () => {
 
 test("the map's partner budget uses the same cap", () => {
   const live = mapBudget("partner");
-  assert.equal(live.budgetTotalValue.textContent, "$4,945 / $5,100");
-  assert.equal(live.budgetStatusText.textContent, "$155 under $5,100");
+  assert.equal(live.budgetTotalValue.textContent, "$4,993 / $5,100");
+  assert.equal(live.budgetStatusText.textContent, "$107 under $5,100");
 });
 
 test("the map doesn't send you to Tianmen's suspended cable car", () => {
   const stop = STOPS.find((s) => s.id === "zhangjiajie");
   assert.doesNotMatch(JSON.stringify(stop), /Line A|Skyway/);
   assert.match(stop.summerTip, /Route C/);
+});
+
+test("the map's days run from 1 to 60 with no gaps or overlaps", () => {
+  const range = (label) => label.match(/(\d+)–(\d+)/).slice(1).map(Number);
+  let next = 1;
+  for (const stop of STOPS) {
+    const [first, last] = range(stop.daysLabel);
+    assert.equal(first, next, stop.id);
+    assert.equal(+stop.daysLabel.match(/• (\d+)d/)[1], last - first + 1, stop.id);
+    next = last + 1;
+  }
+  assert.equal(next - 1, T.TRIP_DAYS);
+  for (const phase of PHASES) {
+    const stops = STOPS.filter((s) => s.phaseId === phase.id);
+    assert.deepEqual(range(phase.days), [range(stops[0].daysLabel)[0], range(stops.at(-1).daysLabel)[1]], phase.title);
+  }
+  assert.match(STOPS.find((s) => s.id === "chongqing").daysLabel, /7d/);
+});
+
+test("every day trip hangs off its hub, and the counters match", () => {
+  const linked = STOPS.flatMap((s) => (s.spokeIds || []).map((id) => [id, s.id]));
+  assert.deepEqual(linked.sort(), SPOKES.map((s) => [s.id, s.parentId]).sort());
+  assert.ok(html.includes(`${STOPS.length} Hubs + ${SPOKES.length} Spokes`));
+  assert.ok(html.includes(`Toggle ${SPOKES.length} Day-Trip Spokes`));
+});
+
+test("domestic flights and nearby bookings follow the stays", () => {
+  const start = "2027-06-23", tasks = T.buildTasks(start);
+  const day = (id, plus = 0) => T.fmtDay(T.addDays(start, T.STAYS.find((s) => s.id === id).from + plus));
+  const mentions = (task, date) => assert.ok(find(tasks, task).done.includes(date), `${task}: ${find(tasks, task).done}`);
+  mentions("t-check", day("chengdu"));
+  mentions("t-check", day("xian"));
+  mentions("t-fly1", day("chengdu"));
+  mentions("t-fly2", day("xian"));
+  mentions("t-shuttle", day("tlg"));
+  mentions("t-bus", day("shangrila"));
+  mentions("a-panda", day("chengdu", 1));
+  for (const id of ["t-wulong", "t-dazu"]) assert.ok(find(tasks, id).by < T.addDays(start, T.STAYS.find((s) => s.id === "chongqing").to), id);
 });

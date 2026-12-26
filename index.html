@@ -314,7 +314,7 @@
         </div>
         <button id="toggleBudgetBtn" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1">
           <span>💰</span>
-          <span id="budgetPillTotal">$5,061</span>
+          <span id="budgetPillTotal">$5,155</span>
         </button>
       </div>
 
@@ -326,7 +326,7 @@
             <button id="modePartnerBtn" class="px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition">Partner Split</button>
           </div>
           <button id="expandBudgetChevron" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1">
-            <span id="budgetStatusText">$39 under $5,100</span>
+            <span id="budgetStatusText" class="text-red-700">$55 over $5,100</span>
             <svg id="budgetChevronIcon" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </button>
         </div>
@@ -343,7 +343,7 @@
           </div>
           <div class="flex justify-between text-stone-600">
             <span id="lodgingLabel">Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)</span>
-            <span id="lodgingCost" class="font-semibold text-stone-900">$1,540</span>
+            <span id="lodgingCost" class="font-semibold text-stone-900">$1,534</span>
           </div>
           <div class="flex justify-between text-stone-600">
             <span>Food & Drinks</span>
@@ -357,12 +357,16 @@
             <span>Attractions & Parks</span>
             <span class="font-semibold text-stone-900">$440</span>
           </div>
+          <div class="flex justify-between text-stone-600">
+            <span>Wulong & Dazu Day Trips</span>
+            <span class="font-semibold text-stone-900">$100</span>
+          </div>
           <div class="pt-1.5 border-t border-orange-200/70 flex justify-between items-center font-bold text-stone-900">
             <span>Est. Per-Person All-In</span>
-            <span id="budgetTotalValue" class="text-emerald-700 text-sm">$5,061 / $5,100</span>
+            <span id="budgetTotalValue" class="text-red-700 text-sm">$5,155 / $5,100</span>
           </div>
           <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
-            <div id="budgetProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 99%;"></div>
+            <div id="budgetProgressBar" class="h-full bg-red-500 rounded-full transition-all duration-300" style="width: 100%;"></div>
           </div>
           <p id="budgetNote" class="text-[10.5px] text-stone-500 leading-snug">
             Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms across 59 nights.
@@ -395,7 +399,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h2 class="font-display font-extrabold text-[13px] text-stone-900 leading-tight truncate">China Route Map</h2>
-          <p class="text-[10.5px] text-stone-500 leading-tight mt-0.5">14 Hubs + 4 Spokes • 60d</p>
+          <p class="text-[10.5px] text-stone-500 leading-tight mt-0.5">14 Hubs + 6 Spokes • 60d</p>
         </div>
         <button
           id="collapseHudBtn"
@@ -455,7 +459,7 @@
             <span id="tourBtnIcon">▶</span>
             <span id="tourBtnText">Tour Route</span>
           </button>
-          <button id="toggleSpokesBtn" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap" title="Toggle 4 Day-Trip Spokes">
+          <button id="toggleSpokesBtn" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap" title="Toggle 6 Day-Trip Spokes">
             Spokes: ON
           </button>
           <button id="fitRouteBtn" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold py-1.5 px-2 rounded-xl transition" title="Reset View">
@@ -592,13 +596,13 @@
 
     /**
      * =========================================================================
-     * 2. COMPLETE 60-DAY, 4-PHASE, 14-HUB + 4-SPOKE ITINERARY DATA
+     * 2. COMPLETE 60-DAY, 4-PHASE, 14-HUB + 6-SPOKE ITINERARY DATA
      * =========================================================================
      */
     const PHASES = [
       { id: 1, title: "Phase 1: Southern Coast & Karst", days: "Days 1–8" },
-      { id: 2, title: "Phase 2: Cool High-Altitude Yunnan Escape", days: "Days 9–21" },
-      { id: 3, title: "Phase 3: Sichuan, Cyberpunk Mountains & Avatar Peaks", days: "Days 22–36" },
+      { id: 2, title: "Phase 2: Cool High-Altitude Yunnan Escape", days: "Days 9–19" },
+      { id: 3, title: "Phase 3: Sichuan, Cyberpunk Mountains & Avatar Peaks", days: "Days 20–36" },
       { id: 4, title: "Phase 4: Ancient Dynasties, Temples & Coastal Finale", days: "Days 37–60" }
     ];
 
@@ -652,7 +656,7 @@
       {
         id: "dali", num: 3, phaseId: 2, name: "Dali, Yunnan", region: "Yunnan (1,970m)",
         lat: 25.6947, lng: 100.1636, labelPos: "bottom",
-        daysLabel: "Days 9–12 • 4d",
+        daysLabel: "Days 9–11 • 3d",
         tempPill: "22°C Cool",
         climateNote: "22°C cool & crisp at 1,970m — welcome escape from southern humidity.",
         summerTip: "High-altitude UV is strong even at 22°C—pack sunscreen and a light rain shell for brief afternoon mountain showers over Erhai Lake.",
@@ -675,7 +679,7 @@
       {
         id: "lijiang", num: 4, phaseId: 2, name: "Lijiang, Yunnan", region: "Yunnan (2,400m)",
         lat: 26.8721, lng: 100.2299, labelPos: "right",
-        daysLabel: "Days 13–15 • 3d",
+        daysLabel: "Days 12–14 • 3d",
         tempPill: "21°C Cool",
         climateNote: "21°C cool mountain air at 2,400m — staging base for Tiger Leaping Gorge.",
         summerTip: "Stay in quieter Shuhe or Baisha Village instead of the loud central bar street, and stash your main bag at your guesthouse before hiking Tiger Leaping Gorge.",
@@ -698,7 +702,7 @@
       {
         id: "tlg", num: 5, phaseId: 2, name: "Tiger Leaping Gorge", region: "Yunnan Canyon",
         lat: 27.1856, lng: 100.1167, labelPos: "left",
-        daysLabel: "Days 16–17 • 2d",
+        daysLabel: "Days 15–16 • 2d",
         tempPill: "20°C Cool",
         climateNote: "20°C alpine canyon — crisp morning hiking weather.",
         summerTip: "Forward your big bag from Qiaotou directly to Tina's Guesthouse (~¥20–30) so you hike the 28 Bends with just a light daypack, and carry your physical passport for the checkpoint.",
@@ -721,10 +725,10 @@
       {
         id: "shangrila", num: 6, phaseId: 2, name: "Shangri-La", region: "Yunnan Plateau (3,200m)",
         lat: 27.8252, lng: 99.7064, labelPos: "top",
-        daysLabel: "Days 18–21 • 4d",
+        daysLabel: "Days 17–19 • 3d",
         tempPill: "18°C Alpine",
         climateNote: "18°C crisp Tibetan plateau at 3,200m — bring a warm fleece for nights.",
-        summerTip: "Take Day 18 easy to acclimatize to 3,200m elevation, hydrate well, and visit Songzanlin Monastery early morning when monks chant in the courtyard.",
+        summerTip: "Take Day 17 easy to acclimatize to 3,200m elevation, hydrate well, and visit Songzanlin Monastery early morning when monks chant in the courtyard.",
         categories: ["Temples & History", "Nature & Hikes"],
         transitMode: "trek", transitIcon: "🚐", transitPill: "🚐 2.5h",
         transitSummary: "🚐 2.5h Mountain Bus from Tina's Guesthouse (~$10)",
@@ -744,7 +748,7 @@
       {
         id: "chengdu", num: 7, phaseId: 3, name: "Chengdu", region: "Sichuan",
         lat: 30.5728, lng: 104.0668, labelPos: "left",
-        daysLabel: "Days 22–26 • 5d",
+        daysLabel: "Days 20–24 • 5d",
         tempPill: "28°C Mild",
         climateNote: "28°C mild/humid — shaded bamboo parks & teahouses keep afternoons cool.",
         summerTip: "Arrive at the Giant Panda Base right when gates open at 7:30 AM—by 10:30 AM in summer, pandas retreat indoors to air-conditioned enclosures.",
@@ -768,10 +772,10 @@
       {
         id: "chongqing", num: 8, phaseId: 3, name: "Chongqing", region: "Chongqing Municipality",
         lat: 29.5630, lng: 106.5516, labelPos: "bottom",
-        daysLabel: "Days 27–31 • 5d",
+        daysLabel: "Days 25–31 • 7d",
         tempPill: "36°C Hot",
-        climateNote: "36°C fiery summer — embrace museums/cafés by day and neon nights after 7 PM.",
-        summerTip: "Chongqing is famously a 'furnace city' in July—schedule outdoor viewpoints like Hongya Cave and Raffles City for after sunset when the 3D skyline lights up.",
+        climateNote: "36°C July heat — slow mornings, shady afternoons and neon nights after 7 PM.",
+        summerTip: "Chongqing is famously a 'furnace city' in July—sleep in, stay in the shade by day, and save Hongya Cave and Raffles City for after sunset. Set an alarm only for the two day trips: both need a morning train.",
         categories: ["Cities"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 1.2h",
         transitSummary: "🚄 1.2h HSR from Chengdu (~$22)",
@@ -779,13 +783,16 @@
         distanceKm: 310,
         lodgingSolo: 24, lodgingPartner: 22,
         svgType: "city",
-        summary: "Hongya Cave cyberpunk skyline, Liziba monorail-through-building, Raffles City & mala hotpot.",
-        wikiPhotos: ["Hongya_Cave", "Ciqikou,_Chongqing", "Chongqing_Rail_Transit"],
+        summary: "A relaxed night-owl week: Hongyadong neon, Liziba monorail & bomb-shelter hotpot, plus two easy train day trips to Wulong & Dazu.",
+        wikiPhotos: ["Hongya_Cave", "Raffles_City_Chongqing", "Ciqikou,_Chongqing", "Chongqing_Rail_Transit"],
+        spokeIds: ["wulong", "dazu"],
         experiences: [
-          "Hongya Cave neon stilt houses overlooking the Jialing River",
+          "Hongyadong (Hongya Cave) neon stilt houses after dark",
           "Liziba monorail passing straight through an apartment building",
-          "Raffles City skybridge & Kuixinglou multi-level plazas",
-          "Ciqikou Old Town & numbing Chongqing mala hotpot"
+          "Raffles City skybridge & night skyline where the two rivers meet",
+          "Mala hotpot inside a converted wartime air-raid shelter",
+          "Shibati's restored stairway lanes & Ciqikou Old Town teahouses",
+          "Shady hilltop paths & city views at Eling Park"
         ]
       },
       {
@@ -946,6 +953,40 @@
           "71-meter cliff-carved Tang-dynasty Maitreya Buddha",
           "Cliffside plank stairs & Lingyun Temple complex",
           "Scenic river boat panoramic view at the three-river confluence"
+        ]
+      },
+      {
+        id: "wulong", parentId: "chongqing", name: "Wulong Karst", region: "Chongqing Day-Trip Spoke",
+        lat: 29.4316, lng: 107.8012, labelPos: "bottom",
+        daysLabel: "Day Trip from Chongqing",
+        climateNote: "Cooler, shaded karst canyons — a break from the city heat.",
+        summerTip: "Take a train between 7 and 8:30 AM, since late-morning trains leave too little time. Carry water and wear grippy shoes: there's an uphill walk out of the bridges, and the shuttles wind down around 5:00 PM.",
+        transitSummary: "🚄 35–51m HSR day trip (~$11 each way)",
+        transitDetail: "High-Speed Rail from Chongqing East to Wulong South, then a ~50-minute shuttle (~$2) to the visitor centre. About $65 for the day with entry to the bridges and the gorge.",
+        lodgingSolo: 24, lodgingPartner: 22,
+        svgType: "mountain",
+        wikiPhotos: ["Three_Natural_Bridges"],
+        experiences: [
+          "Three Natural Bridges: giant limestone arches over a green canyon",
+          "Tianlong cliff lift down to the canyon floor",
+          "Longshuixia Gorge's narrow slot canyon & waterfalls"
+        ]
+      },
+      {
+        id: "dazu", parentId: "chongqing", name: "Dazu Rock Carvings", region: "Chongqing Day-Trip Spoke",
+        lat: 29.7486, lng: 105.7922, labelPos: "top",
+        daysLabel: "Day Trip from Chongqing",
+        climateNote: "Warm hillside grottoes — arrive in the morning, before the heat builds.",
+        summerTip: "Bring your passport and buy your ticket at the staffed visitor centre counter before 4:00 PM. Only a few trains a day stop at Dazu South, so book both directions first.",
+        transitSummary: "🚄 20–40m HSR day trip (~$6 each way)",
+        transitDetail: "High-Speed Rail to Dazu South, usually from Chongqing West or North, then about an hour by local bus or taxi to Baodingshan. About $35 for the day by bus, with entry and the park shuttle.",
+        lodgingSolo: 24, lodgingPartner: 22,
+        svgType: "temple",
+        wikiPhotos: ["Dazu_Rock_Carvings", "Baodingshan"],
+        experiences: [
+          "UNESCO-listed Song-dynasty Buddhist cliff carvings at Baodingshan",
+          "The great reclining Buddha & Wheel of Life",
+          "Gilded Thousand-Hand Guanyin"
         ]
       },
       {
@@ -1709,7 +1750,7 @@
 
     /**
      * =========================================================================
-     * 8. SOLO MIX ($5,061) VS. PARTNER SPLIT ($4,945) BUDGET CALCULATOR
+     * 8. SOLO MIX ($5,155) VS. PARTNER SPLIT ($4,993) BUDGET CALCULATOR
      * =========================================================================
      */
     function updateBudgetUI() {
@@ -1722,10 +1763,17 @@
         : "px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition";
 
       const cap = 5100;
-      // Flights $1,285 + Visa $140 + Food $960 + Domestic $696 + Attractions $440 = $3,521
-      const base = 1285 + 140 + 960 + 696 + 440;
-      const lodging = isSolo ? 1540 : 1424;
-      const total = base + lodging; // $5,061 Solo | $4,945 Partner
+      // Flights $1,285 + Visa $140 + Food $960 ($16 x 60 days) + Domestic $696 + Attractions $440
+      // + Wulong & Dazu day trips $100 = $3,621
+      const base = 1285 + 140 + 960 + 696 + 440 + 100;
+      // Each hub's nightly rate x its nights. The last day is the flight home, so it has no night.
+      const lodging = STOPS.reduce((sum, stop, i) => {
+        const days = +stop.daysLabel.match(/• (\d+)d/)[1];
+        const nights = i === STOPS.length - 1 ? days - 1 : days;
+        return sum + nights * (isSolo ? stop.lodgingSolo : stop.lodgingPartner);
+      }, 0); // $1,534 Solo | $1,372 Partner
+      const total = base + lodging; // $5,155 Solo | $4,993 Partner
+      const over = total > cap;
       const pct = Math.min(100, Math.round((total / cap) * 100));
 
       document.getElementById("budgetPillTotal").textContent = `$${total.toLocaleString()}`;
@@ -1733,9 +1781,15 @@
         ? "Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)"
         : "Lodging (Split 3–4★ Hotels & Courtyards, 59 nts)";
       document.getElementById("lodgingCost").textContent = `$${lodging.toLocaleString()}`;
-      document.getElementById("budgetTotalValue").textContent = `$${total.toLocaleString()} / $${cap.toLocaleString()}`;
-      document.getElementById("budgetProgressBar").style.width = `${pct}%`;
-      document.getElementById("budgetStatusText").textContent = `$${(cap - total).toLocaleString()} under $${cap.toLocaleString()}`;
+      const totalValue = document.getElementById("budgetTotalValue");
+      totalValue.textContent = `$${total.toLocaleString()} / $${cap.toLocaleString()}`;
+      totalValue.className = `${over ? "text-red-700" : "text-emerald-700"} text-sm`;
+      const progressBar = document.getElementById("budgetProgressBar");
+      progressBar.style.width = `${pct}%`;
+      progressBar.className = `h-full ${over ? "bg-red-500" : "bg-emerald-500"} rounded-full transition-all duration-300`;
+      const statusText = document.getElementById("budgetStatusText");
+      statusText.textContent = `$${Math.abs(cap - total).toLocaleString()} ${over ? "over" : "under"} $${cap.toLocaleString()}`;
+      statusText.className = over ? "text-red-700" : "";
       document.getElementById("budgetNote").textContent = isSolo
         ? "Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms across 59 nights."
         : "Partner Split: splits 3–4★ Chinese hotels & boutique courtyards across 59 nights.";
@@ -1908,6 +1962,8 @@
         state.showSpokes = !state.showSpokes;
         if (state.showSpokes) {
           spokeLayersGroup.addTo(map);
+          // Leaflet rebuilds the markers from their original HTML, so put the photos back.
+          SPOKES.forEach(s => applyPhotoToDOM(s.id, state.photoCache[s.wikiPhotos[0]]?.url));
           spokesBtn.textContent = "Spokes: ON";
           spokesBtn.className = "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap";
         } else {

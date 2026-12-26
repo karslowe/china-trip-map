@@ -35,15 +35,15 @@
     { id: "hk", name: "Hong Kong", from: 1, to: 5, rate: 44, by: "2027-03-21" },
     { id: "beijing", name: "Beijing", from: 47, to: 54, rate: 30, by: "2027-03-21" },
     { id: "shanghai", name: "Shanghai", from: 54, to: 60, rate: 32, by: "2027-03-21" },
-    { id: "tlg", name: "Tiger Leaping Gorge", from: 16, to: 18, rate: 18, by: "2027-04-30", note: "Tea Horse or Halfway Guesthouse for the trail night." },
+    { id: "tlg", name: "Tiger Leaping Gorge", from: 15, to: 17, rate: 18, by: "2027-04-30", note: "Tea Horse or Halfway Guesthouse for the trail night." },
     { id: "zhangjiajie", name: "Zhangjiajie", from: 32, to: 37, rate: 24, by: "2027-04-30", note: "Spend 3 of the nights in Wulingyuan, so you can walk to the East Gate at 7:00 AM." },
     { id: "pingyao", name: "Pingyao", from: 42, to: 44, rate: 22, by: "2027-04-30", note: "A courtyard guesthouse inside the old walls." },
     { id: "guilin", name: "Guilin and Yangshuo", from: 5, to: 9, rate: 22, by: "2027-05-31" },
-    { id: "dali", name: "Dali", from: 9, to: 13, rate: 20, by: "2027-05-31" },
-    { id: "lijiang", name: "Lijiang", from: 13, to: 16, rate: 21, by: "2027-05-31", note: "Ask if they can hold your main bag during the gorge trek." },
-    { id: "shangrila", name: "Shangri-La", from: 18, to: 22, rate: 22, by: "2027-05-31" },
-    { id: "chengdu", name: "Chengdu", from: 22, to: 27, rate: 24, by: "2027-05-31" },
-    { id: "chongqing", name: "Chongqing", from: 27, to: 32, rate: 24, by: "2027-05-31" },
+    { id: "dali", name: "Dali", from: 9, to: 12, rate: 20, by: "2027-05-31" },
+    { id: "lijiang", name: "Lijiang", from: 12, to: 15, rate: 21, by: "2027-05-31", note: "Ask if they can hold your main bag during the gorge trek." },
+    { id: "shangrila", name: "Shangri-La", from: 17, to: 20, rate: 22, by: "2027-05-31" },
+    { id: "chengdu", name: "Chengdu", from: 20, to: 25, rate: 24, by: "2027-05-31" },
+    { id: "chongqing", name: "Chongqing", from: 25, to: 32, rate: 24, by: "2027-05-31" },
     { id: "xian", name: "Xi'an", from: 37, to: 42, rate: 25, by: "2027-05-31" },
     { id: "datong", name: "Datong", from: 44, to: 47, rate: 22, by: "2027-05-31" }
   ];
@@ -51,8 +51,8 @@
   const RAIL = [
     { id: "guilin", day: 5, from: "Hong Kong West Kowloon", to: "Guilin West", hours: "3h", cost: "$61 to $67", note: "Three direct trains a day, at about 10:00, 11:15 and 11:50 AM." },
     { id: "dali", day: 9, from: "Guilin", to: "Dali", hours: "7h", cost: "$58", note: "Goes via Kunming. If you change trains there, book both parts." },
-    { id: "lijiang", day: 13, from: "Dali", to: "Lijiang", hours: "2h", cost: "$12" },
-    { id: "chongqing", day: 27, from: "Chengdu", to: "Chongqing", hours: "1.2h", cost: "$22" },
+    { id: "lijiang", day: 12, from: "Dali", to: "Lijiang", hours: "2h", cost: "$12" },
+    { id: "chongqing", day: 25, from: "Chengdu", to: "Chongqing", hours: "1.2h", cost: "$22" },
     { id: "zhangjiajie", day: 32, from: "Chongqing", to: "Zhangjiajie West", hours: "2.5h", cost: "$35" },
     { id: "pingyao", day: 42, from: "Xi'an", to: "Pingyao", hours: "3h", cost: "$24" },
     { id: "datong", day: 44, from: "Pingyao", to: "Datong", hours: "2.5h", cost: "$22" },
@@ -87,6 +87,9 @@
 
   function buildTasks(start) {
     const D = (n) => addDays(start, n);
+    // The trip day you arrive at a stay, so bookings move when the itinerary does.
+    const arrive = (id) => STAYS.find((s) => s.id === id).from;
+    const gorge = arrive("tlg"), shangrila = arrive("shangrila"), chengdu = arrive("chengdu"), chongqing = arrive("chongqing");
     const tasks = [];
     const add = (stream, id, from, by, title, done, extra) =>
       tasks.push({ stream, id, from, by, title, done, ...extra });
@@ -140,10 +143,10 @@
 
     // ---- Trains and domestic flights
     add("transport", "t-check", "2027-04-01", "2027-04-15", "Confirm both domestic flights run on your dates",
-      `you've found a nonstop from Shangri-La to Chengdu on ${fmtDay(D(22))} and from Zhangjiajie to Xi'an on ${fmtDay(D(37))}.`,
+      `you've found a nonstop from Shangri-La to Chengdu on ${fmtDay(D(chengdu))} and from Zhangjiajie to Xi'an on ${fmtDay(D(37))}.`,
       { note: "Both routes had nonstops in December 2026, but some airlines don't fly every day. Summer schedules start Mar 28." });
     add("transport", "t-fly1", "2027-04-15", "2027-05-31", "Book the flight from Shangri-La to Chengdu",
-      `you have a ticket for ${fmtDay(D(22))}.`, { note: "About $95. Flying from Lijiang is the backup." });
+      `you have a ticket for ${fmtDay(D(chengdu))}.`, { note: "About $95. Flying from Lijiang is the backup." });
     add("transport", "t-fly2", "2027-04-15", "2027-05-31", "Book the flight from Zhangjiajie to Xi'an",
       `you have a ticket for ${fmtDay(D(37))}.`, { note: "About $95. Several departures on this route are late at night, so check the time." });
     add("transport", "t-acct", "2027-05-01", "2027-05-31", "Set up a train booking account",
@@ -160,11 +163,17 @@
         `you have a seat for ${fmtDay(D(leg.day))}.`,
         { note: `${when} ${leg.hours}, about ${leg.cost}.${leg.note ? " " + leg.note : ""}` });
     });
-    add("transport", "t-shuttle", D(13), D(15), "Book the shuttle to the Tiger Leaping Gorge trailhead",
-      `you have a seat to Qiaotou for the morning of ${fmtDay(D(16))}.`, { note: "Book it in Lijiang." });
-    add("transport", "t-bus", D(16), D(17), "Book the bus to Shangri-La",
-      `you have a seat for ${fmtDay(D(18))}.`, { note: "Book it at Tina's Guesthouse. About $10." });
-    add("transport", "t-leshan", D(22), D(24), "Book the Leshan day trip from Chengdu", "you have train tickets both ways.", { note: "About $8 each way." });
+    add("transport", "t-shuttle", D(arrive("lijiang")), D(gorge - 1), "Book the shuttle to the Tiger Leaping Gorge trailhead",
+      `you have a seat to Qiaotou for the morning of ${fmtDay(D(gorge))}.`, { note: "Book it in Lijiang." });
+    add("transport", "t-bus", D(gorge), D(shangrila - 1), "Book the bus to Shangri-La",
+      `you have a seat for ${fmtDay(D(shangrila))}.`, { note: "Book it at Tina's Guesthouse. About $10." });
+    add("transport", "t-leshan", D(chengdu), D(chengdu + 2), "Book the Leshan day trip from Chengdu", "you have train tickets both ways.", { note: "About $8 each way." });
+    add("transport", "t-wulong", D(chongqing - 12), D(chongqing), "Book the Wulong Karst day trip from Chongqing",
+      "you have train tickets both ways and a ticket for the Three Natural Bridges and Longshuixia Gorge.",
+      { note: "Trains go from Chongqing East to Wulong South, about $11 each way. Leave between 7 and 8:30 AM. Allow about $65 for the day." });
+    add("transport", "t-dazu", D(chongqing - 10), D(chongqing + 2), "Book the Dazu Rock Carvings day trip from Chongqing",
+      "you have train tickets both ways to Dazu South.",
+      { note: "About $6 each way, usually from Chongqing West or North. Only a few trains a day stop there, so book early. Buy the entry ticket at the visitor centre with your passport, before 4:00 PM. Allow about $35 for the day." });
     add("transport", "t-wall", D(47), D(49), "Book the Jinshanling Great Wall day trip", "you have a bus seat or a driver.", { note: "About 2.5 hours each way from Beijing." });
     add("transport", "t-suzhou", D(54), D(55), "Book the trains for Suzhou and Hangzhou", "you have train tickets both ways for each day.", { note: "About $6 each way to Suzhou and $11 to Hangzhou." });
 
@@ -185,8 +194,8 @@
     add("attractions", "a-rules", "2027-05-01", "2027-05-31", "Recheck the attraction booking rules",
       "you've confirmed each opening date against the official site.",
       { note: "These rules were looked up in December 2026, and several changed during that year." });
-    add("attractions", "a-panda", D(9), D(16), "Chengdu Panda Base",
-      `you have a morning ticket for ${fmtDay(D(23))}.`, { note: "Opens 14 days ahead, on Trip.com. Go at 7:30 AM, before the pandas move indoors." });
+    add("attractions", "a-panda", D(chengdu - 13), D(chengdu - 6), "Chengdu Panda Base",
+      `you have a morning ticket for ${fmtDay(D(chengdu + 1))}.`, { note: "Opens 14 days ahead, on Trip.com. Go at 7:30 AM, before the pandas move indoors." });
     add("attractions", "a-tianmen", D(24), D(26), "Tianmen Mountain",
       `you have a timed ticket for a day between ${fmt(D(33))} and ${fmt(D(36))}.`,
       { note: "Line A, the long cable car, has been suspended since Oct 13, 2026, with no reopening date. Only Route C is on sale. Book at least 7 days ahead in summer.",
