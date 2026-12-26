@@ -25,7 +25,7 @@
     { id: "flight", name: "International flight", goal: "One Cathay Pacific multi-city ticket at the best fare available by early March." },
     { id: "documents", name: "Documents", goal: "Passport and visa in hand before you pay for a nonrefundable flight." },
     { id: "transport", name: "Trains and domestic flights", goal: "Every leg booked the day it opens, or soon after." },
-    { id: "lodging", name: "Lodging", goal: "59 nights at or under $1,540, with free cancellation until the flight is booked." },
+    { id: "lodging", name: "Lodging", goal: "59 nights at or under $1,540, with free cancellation until the flight is booked. Compare each stay on Ctrip (携程旅行) and Trip.com." },
     { id: "attractions", name: "Timed tickets", goal: "No sold-out headline sights." },
     { id: "setup", name: "Insurance and setup", goal: "Ready to land and pay for things on day one." }
   ];
@@ -151,7 +151,7 @@
       `you have a ticket for ${fmtDay(D(37))}.`, { note: "About $95. Several departures on this route are late at night, so check the time." });
     add("transport", "t-acct", "2027-05-01", "2027-05-31", "Set up a train booking account",
       "Trip.com has your passport and card saved.",
-      { note: "12306, the official railway site, is optional. Its passport check can take days." });
+      { note: "Ctrip sells the same trains if you'd rather use one app. 12306, the official railway site, is optional. Its passport check can take days." });
     RAIL.forEach((leg) => {
       const sale = railSale(start, leg.day);
       const when = leg.id === "guilin" && sale.fromHome
@@ -178,6 +178,10 @@
     add("transport", "t-suzhou", D(54), D(55), "Book the trains for Suzhou and Hangzhou", "you have train tickets both ways for each day.", { note: "About $6 each way to Suzhou and $11 to Hangzhou." });
 
     // ---- Lodging
+    add("lodging", "l-ctrip", "2027-03-01", "2027-03-14", "Set up Ctrip (携程旅行) to compare prices",
+      "you can log in, and you've compared one hotel's final price with Trip.com.",
+      { note: "Ctrip is the Chinese app from Trip.com's owner. It's often cheaper for small hotels, but it's in Chinese and mostly takes Alipay or WeChat Pay, so set up Alipay first. Otherwise, book on Trip.com with your US card. Skip rooms marked 内宾, which are only for guests with a mainland Chinese ID.",
+        link: ["Ctrip", "https://www.ctrip.com/"] });
     STAYS.forEach((s) => {
       const nights = s.to - s.from;
       const notes = [s.note];
@@ -222,8 +226,8 @@
     add("setup", "s-ins", "2027-03-07", "2027-03-21", "Buy travel insurance",
       "you have medical and delay cover that includes hiking at 3,200 m.",
       { note: "Within 14 days of booking the flight. This isn't in the budget yet." });
-    add("setup", "s-pay", "2027-05-01", "2027-06-01", "Set up Alipay", "your US card is linked and your passport is verified.",
-      { note: "Have both Alipay and WeChat Pay ready, so you have a backup if one fails." });
+    add("setup", "s-pay", "2027-03-01", "2027-03-07", "Set up Alipay", "your US card is linked and your passport is verified.",
+      { note: "Do this first, so you can pay on Ctrip. Set up WeChat Pay later as a backup." });
     add("setup", "s-wechat", "2027-05-01", "2027-06-01", "Set up WeChat Pay", "your US card is linked and your passport is verified.",
       { note: "Your US phone number works if it gets texts. A new account may need another WeChat user to scan a code, or a bank card check. Payments up to 200 yuan (about $30) have no fee. Above that, it's 3% of the whole amount.",
         link: ["Official setup steps", "https://cs.help.wechat.com/hc/en-us/articles/11975770896271-How-to-Set-Up-International-Cards-for-Weixin-Pay"] });
