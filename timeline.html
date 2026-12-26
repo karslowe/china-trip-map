@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>China Summer 2027: Booking Timeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Colors come from China's blue rail tickets: pale blue stock, navy print, red serials. */
+    :root {
+      --page: #F4F8FB;
+      --ticket: #CDE3EF;
+      --ticket-deep: #A9CBDD;
+      --ink: #14293A;
+      --steel: #526A7B;
+      --rail: #1B5E8C;
+      --red: #B92B27;
+      --white: #FFFFFF;
+      --line: #D5E2EA;
+      --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.5 "Barlow", system-ui, sans-serif; }
+    a { color: var(--rail); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; border-radius: 3px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; }
+
+    .top { padding-top: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+    .top h1 { font-size: 40px; font-weight: 700; }
+
+    /* Ticket: the departure date on it drives every other date on the page */
+    .ticket { margin: 20px 0 0; background: var(--ticket); border-radius: 14px; padding: 22px 28px 0; overflow: hidden; }
+    .ticket-head { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+    .ticket-status { color: var(--red); }
+    .leg { display: grid; grid-template-columns: 1fr minmax(120px, 220px) 1fr; align-items: center; gap: 20px; padding: 16px 0; }
+    .leg + .leg { border-top: 2px dashed var(--ticket-deep); }
+    .place { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1.05; }
+    .place span { display: block; font: 500 15px/1.4 "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; color: var(--steel); }
+    .via { text-align: center; font-family: var(--display); font-weight: 600; font-size: 18px; }
+    .via::after { content: ""; display: block; height: 10px; margin-top: 2px; border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); transform: skewX(45deg); margin-right: 6px; }
+    .leg-date { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 500; }
+    .leg-date label { font-weight: 600; }
+    .leg-date input { font: 600 17px "Barlow", sans-serif; color: var(--ink); background: var(--white); border: 1px solid var(--rail); border-radius: 8px; padding: 7px 10px; }
+    .ticket-foot { background: var(--ticket-deep); margin: 0 -28px; padding: 10px 28px; font-size: 15px; font-weight: 500; }
+    .link-button { font: inherit; font-weight: 600; color: var(--rail); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+    /* Critical path, drawn as a line with stations */
+    .route { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); }
+    .route li { position: relative; padding: 24px 10px 0 0; font-size: 15px; line-height: 1.3; }
+    .route li::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 4px; background: var(--ticket-deep); }
+    .route li:last-child::before { right: auto; width: 8px; }
+    .route li::after { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--page); border: 4px solid var(--rail); }
+    .route li.done::before, .route li.done::after { background: var(--rail); }
+    .route b { display: block; font-weight: 600; }
+    .route span { color: var(--steel); }
+
+    .section { margin-top: 44px; }
+    .section > h2, .group h2 { font-size: 28px; font-weight: 700; }
+    .next { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .next a { display: block; height: 100%; background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: inherit; text-decoration: none; }
+    .next a:hover { border-color: var(--rail); }
+    .next b { display: block; font-weight: 600; line-height: 1.35; }
+    .when { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.25; }
+    .late { color: var(--red); }
+
+    .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; color: var(--steel); }
+    td.num, th.num { text-align: right; padding-right: 0; }
+    tr.total td { font-weight: 600; border-bottom: 0; }
+    .small { font-size: 15px; color: var(--steel); margin: 10px 0 0; }
+    .rules { margin: 14px 0 0; padding-left: 20px; }
+    .rules li { margin-bottom: 6px; }
+
+    .bar { position: sticky; top: 0; z-index: 5; background: var(--page); margin-top: 44px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .bar .wrap { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+    .views { display: flex; border: 1px solid var(--rail); border-radius: 8px; overflow: hidden; }
+    .views button { font: 600 15px "Barlow", sans-serif; padding: 8px 14px; border: 0; background: var(--white); color: var(--rail); cursor: pointer; }
+    .views button[aria-pressed="true"] { background: var(--rail); color: var(--white); }
+    .views button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+    .bar label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    #count { margin-left: auto; font-weight: 600; }
+
+    .group { margin-top: 38px; }
+    .group > p { margin: 4px 0 0; color: var(--steel); }
+    .tasks { list-style: none; margin: 12px 0 0; padding: 0; background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
+    .task { display: grid; grid-template-columns: 24px 150px 1fr; gap: 0 14px; padding: 14px 18px; scroll-margin-top: 90px; }
+    .task + .task { border-top: 1px solid var(--line); }
+    .task:target { background: #EAF4FA; }
+    input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--rail); cursor: pointer; }
+    .task label { font-weight: 600; font-size: 17px; line-height: 1.35; cursor: pointer; }
+    .task p { margin: 3px 0 0; }
+    .task .note, .task .stream { color: var(--steel); font-size: 15px; }
+    .state { display: block; font: 500 15px/1.3 "Barlow", sans-serif; }
+    .task.done .body > label, .task.done .when { color: var(--steel); text-decoration: line-through; }
+    .task.done .state { display: none; }
+    .hide-done .task.done { display: none; }
+    .fare { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .task .fare label { font-weight: 500; font-size: 15px; }
+    .fare input { width: 110px; font: 500 16px "Barlow", sans-serif; padding: 5px 8px; border: 1px solid #8AA5B5; border-radius: 6px; color: var(--ink); background: var(--white); }
+    footer { margin: 48px 0 56px; color: var(--steel); font-size: 15px; }
+
+    @media (max-width: 860px) {
+      .two { grid-template-columns: 1fr; gap: 36px; }
+      .next { grid-template-columns: 1fr; gap: 10px; }
+      .route { grid-template-columns: 1fr; }
+      .route li { padding: 0 0 18px 34px; }
+      .route li:last-child { padding-bottom: 0; }
+      .route li::before { left: 7px; right: auto; width: 4px; top: 4px; bottom: -4px; height: auto; }
+      .route li:last-child::before { display: none; }
+      .route li::after { top: 2px; }
+      .route b { display: inline; margin-right: 6px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      .top h1 { font-size: 34px; }
+      .ticket { padding: 18px 18px 0; }
+      .ticket-foot { margin: 0 -18px; padding: 10px 18px; }
+      .leg { grid-template-columns: 1fr 64px 1fr; gap: 10px; }
+      .place { font-size: 24px; }
+      .via { font-size: 15px; }
+      .task { grid-template-columns: 24px 1fr; padding: 14px; }
+      .task .when { grid-column: 2; grid-row: 1; }
+      .task .body { grid-column: 2; }
+      .state { display: inline; margin-left: 8px; }
+      #count { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="top">
+      <h1>Booking timeline</h1>
+      <a href="./">Back to the route map</a>
+    </div>
+
+    <section class="ticket" aria-label="International flight">
+      <div class="ticket-head"><span>60 days, 59 nights</span><span class="ticket-status" id="ticketStatus"></span></div>
+      <div class="leg">
+        <div class="place"><span lang="zh">旧金山</span>San Francisco</div>
+        <div class="via">CX 879</div>
+        <div class="place"><span lang="zh">香港</span>Hong Kong</div>
+        <div class="leg-date">
+          <label for="start">Leave San Francisco</label>
+          <input type="date" id="start" required />
+          <span id="outText"></span>
+        </div>
+      </div>
+      <div class="leg">
+        <div class="place"><span lang="zh">上海</span>Shanghai</div>
+        <div class="via">CX 361, CX 870</div>
+        <div class="place"><span lang="zh">旧金山</span>San Francisco</div>
+        <div class="leg-date"><span id="homeText"></span></div>
+      </div>
+      <div class="ticket-foot" id="ticketFoot" role="status"></div>
+    </section>
+
+    <ol class="route" id="route" aria-label="What has to happen in order"></ol>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="section">
+        <h2>Do next</h2>
+        <ul class="next" id="next"></ul>
+      </section>
+
+      <div class="section two">
+        <section>
+          <h2>When to buy the flight</h2>
+          <table>
+            <thead><tr><th>Leave / fly home</th><th class="num">Cathay</th><th class="num">Philippine</th><th class="num">United</th></tr></thead>
+            <tbody id="fares"></tbody>
+          </table>
+          <p class="small">Lowest totals on Google Flights on Dec 25, 2026. Open a date to see today's price.</p>
+          <ul class="rules">
+            <li><b>$1,200 or less</b> on Cathay with firm dates: book it. Before the visa arrives, that means risking a nonrefundable ticket.</li>
+            <li><b>Above $1,350</b> for two checks in a row: compare the two one-ways, $1,057 together. They take 28 hours out through Seoul and cost you a day in Hong Kong.</li>
+            <li><b>Mar 1 to 7:</b> book the best fare available. Mar 31 is the last day.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Budget</h2>
+          <table>
+            <tbody>
+              <tr><td>Flight</td><td class="num">$1,285</td></tr>
+              <tr><td>China visa</td><td class="num">$140</td></tr>
+              <tr><td>Lodging</td><td class="num">$1,540</td></tr>
+              <tr><td>Food</td><td class="num">$960</td></tr>
+              <tr><td>Trains and domestic flights</td><td class="num">$696</td></tr>
+              <tr><td>Attractions</td><td class="num">$440</td></tr>
+              <tr class="total"><td>Total, against a $5,100 cap</td><td class="num">$5,061</td></tr>
+            </tbody>
+          </table>
+          <p class="small">That leaves $39. Travel insurance isn't included, and the Guilin train costs about $30 more than the map's estimate.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="wrap">
+        <div class="views" role="group" aria-label="Group tasks">
+          <button type="button" data-view="stream">By workstream</button>
+          <button type="button" data-view="date">By date</button>
+        </div>
+        <label><input type="checkbox" id="hideDone" /> Hide finished</label>
+        <span id="count" role="status"></span>
+      </div>
+    </div>
+
+    <div class="wrap" id="list"></div>
+    <noscript><p class="wrap">This checklist needs JavaScript to work out its dates.</p></noscript>
+  </main>
+
+  <footer class="wrap">
+    <p>Your checkmarks, fares and departure date are saved in this browser only. This page is public, so keep passport details, confirmation codes and hotel addresses somewhere else.</p>
+  </footer>
+
+  <script src="timeline-tasks.js"></script>
+  <script>
+    const T = window.Timeline;
+    const $ = (id) => document.getElementById(id);
+    const KEY = "china-trip-timeline";
+
+    // ---- Saved state
+    function load() {
+      const fresh = { start: T.DEFAULT_START, view: "stream", hideDone: false, done: {}, fares: {} };
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+        if (T.isValidStart(saved.start)) fresh.start = saved.start;
+        if (saved.view === "date") fresh.view = "date";
+        fresh.hideDone = saved.hideDone === true;
+        if (saved.done && typeof saved.done === "object") fresh.done = saved.done;
+        if (saved.fares && typeof saved.fares === "object") fresh.fares = saved.fares;
+      } catch { /* nothing saved, or storage is blocked */ }
+      return fresh;
+    }
+    let state = load();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage is blocked */ } };
+
+    let tasks = [];
+    const isDone = (id) => !!state.done[id];
+    const today = () => {
+      const d = new Date();
+      return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+    };
+
+    // ---- Wording for dates
+    function whenText(t) {
+      if (!t.from) return `By ${T.fmtDay(t.by)}`;
+      if (t.from === t.by) return T.fmtDay(t.by);
+      return `${T.fmt(t.from)} to ${T.fmt(t.by)}`;
+    }
+    function stateText(t) {
+      const now = today();
+      if (t.by < now) return "Overdue";
+      if (t.by === now) return "Due today";
+      if (t.from && t.from <= now) return "Open now";
+      return "";
+    }
+    const whenHtml = (t) => {
+      const s = stateText(t);
+      return `<div class="when">${whenText(t)}${s ? `<span class="state${s === "Open now" ? "" : " late"}">${s}</span>` : ""}</div>`;
+    };
+
+    // ---- Rendering
+    function taskHtml(t) {
+      const stream = state.view === "date" ? `<p class="stream">${T.STREAMS.find((s) => s.id === t.stream).name}</p>` : "";
+      const link = t.link ? ` <a href="${t.link[1]}" target="_blank" rel="noopener">${t.link[0]}</a>` : "";
+      const fare = t.fare ? `<div class="fare"><label for="fare-${t.id}">Cathay total, in dollars</label>
+        <input type="number" min="0" step="1" inputmode="numeric" id="fare-${t.id}" data-fare="${t.id}" value="${Number(state.fares[t.id]) || ""}" /></div>` : "";
+      return `<li class="task${isDone(t.id) ? " done" : ""}" id="${t.id}">
+        <input type="checkbox" id="c-${t.id}" data-task="${t.id}"${isDone(t.id) ? " checked" : ""} />
+        ${whenHtml(t)}
+        <div class="body">
+          <label for="c-${t.id}">${t.title}</label>
+          <p>Done when ${t.done}</p>
+          ${t.note || link ? `<p class="note">${t.note || ""}${link}</p>` : ""}
+          ${fare}${stream}
+        </div>
+      </li>`;
+    }
+
+    function renderList() {
+      let groups;
+      if (state.view === "stream") {
+        groups = T.STREAMS.map((s) => ({ name: s.name, goal: s.goal, items: tasks.filter((t) => t.stream === s.id) }));
+      } else {
+        const months = new Map();
+        [...tasks].sort(T.byDate).forEach((t) => {
+          const key = t.by.slice(0, 7);
+          if (!months.has(key)) months.set(key, []);
+          months.get(key).push(t);
+        });
+        const name = (key) => new Date(key + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        groups = [...months].map(([key, items]) => ({ name: name(key), items }));
+      }
+      $("list").innerHTML = groups.map((g) => `<section class="group">
+        <h2>${g.name}</h2>${g.goal ? `<p>${g.goal}</p>` : ""}
+        <ul class="tasks">${[...g.items].sort(T.byDate).map(taskHtml).join("")}</ul>
+      </section>`).join("");
+      document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+      applyHideDone();
+    }
+
+    function applyHideDone() {
+      $("list").classList.toggle("hide-done", state.hideDone);
+      document.querySelectorAll(".group").forEach((g) => {
+        g.hidden = state.hideDone && !g.querySelector(".task:not(.done)");
+      });
+    }
+
+    function renderProgress() {
+      const open = tasks.filter((t) => !isDone(t.id)).sort(T.byDate);
+      $("count").textContent = `${tasks.length - open.length} of ${tasks.length} done`;
+      $("next").innerHTML = open.length
+        ? open.slice(0, 3).map((t) => `<li><a href="#${t.id}">${whenHtml(t)}<b>${t.title}</b></a></li>`).join("")
+        : "<li>Everything is booked. Have a great trip.</li>";
+      $("route").innerHTML = T.PATH.map((step) => {
+        const steps = step.ids.map((id) => tasks.find((t) => t.id === id));
+        const done = step.ids.every(isDone);
+        const by = steps.map((t) => t.by).sort().pop();
+        return `<li class="${done ? "done" : ""}"><b>${step.name}</b><span>${done ? "Done" : "by " + T.fmt(by)}</span></li>`;
+      }).join("");
+      $("ticketStatus").textContent = isDone("f-book") ? "Booked" : "Not booked yet";
+    }
+
+    const resetButton = () => state.start === T.DEFAULT_START ? ""
+      : ` <button type="button" class="link-button" id="reset">Go back to ${T.fmt(T.DEFAULT_START)}</button>`;
+
+    function renderTicket() {
+      const isDefault = state.start === T.DEFAULT_START;
+      const land = T.addDays(state.start, 1), home = T.addDays(state.start, T.TRIP_DAYS);
+      $("start").value = state.start;
+      $("outText").textContent = isDefault ? `2:00 PM. Lands ${T.fmtDay(land)}, 6:55 PM.` : `Lands ${T.fmtDay(land)}.`;
+      $("homeText").textContent = isDefault
+        ? `${T.fmtDay(home)}, 8:35 AM. Two hours in Hong Kong, then lands the same day at 11:25 AM.`
+        : `Fly home ${T.fmtDay(home)}, through Hong Kong.`;
+      $("ticketFoot").innerHTML = isDefault
+        ? "Change the departure date and every trip date below moves with it."
+        : `Dates below now follow ${T.fmtDay(state.start)}. Flight times and the $1,285 fare were for Jun 23, so check them again.${resetButton()}`;
+    }
+
+    function renderFares() {
+      const rows = [["2027-06-23", "$1,285", "$1,288", "$1,421"], ["2027-06-25", "$1,335", "$1,338", "$1,481"], ["2027-06-27", "$1,335", "$1,288", "$1,396"]];
+      $("fares").innerHTML = rows.map(([s, ...f]) =>
+        `<tr><td><a href="${T.flightSearchUrl(s)}" target="_blank" rel="noopener">${T.fmt(s)} / ${T.fmt(T.addDays(s, T.TRIP_DAYS))}</a></td>${f.map((x) => `<td class="num">${x}</td>`).join("")}</tr>`).join("");
+    }
+
+    function renderAll() {
+      $("hideDone").checked = state.hideDone;
+      tasks = T.buildTasks(state.start);
+      renderTicket();
+      renderProgress();
+      renderList();
+    }
+
+    // ---- Events
+    function setStart(value) {
+      state.start = value;
+      save();
+      renderAll();
+    }
+    $("start").min = T.MIN_START;
+    $("start").max = T.MAX_START;
+    $("start").addEventListener("change", (e) => {
+      if (T.isValidStart(e.target.value)) return setStart(e.target.value);
+      // Leave the field alone: typing a date by hand passes through dates outside the range.
+      $("ticketFoot").innerHTML = `Pick a date from ${T.fmt(T.MIN_START)} to ${T.fmt(T.MAX_START)}, 2027. Still using ${T.fmtDay(state.start)}.${resetButton()}`;
+    });
+    $("start").addEventListener("blur", () => { $("start").value = state.start; });
+    $("ticketFoot").addEventListener("click", (e) => {
+      if (e.target.id === "reset") { setStart(T.DEFAULT_START); $("start").focus(); }
+    });
+    $("list").addEventListener("change", (e) => {
+      const { task, fare } = e.target.dataset;
+      if (task) {
+        if (e.target.checked) state.done[task] = true; else delete state.done[task];
+        e.target.closest(".task").classList.toggle("done", e.target.checked);
+        renderProgress();
+        applyHideDone();
+      }
+      if (fare) {
+        if (Number(e.target.value) > 0) state.fares[fare] = Number(e.target.value); else delete state.fares[fare];
+      }
+      save();
+    });
+    document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+      state.view = b.dataset.view;
+      save();
+      renderList();
+    }));
+    // Pick up changes made in another tab, so this one never saves over them.
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY || e.key === null) { state = load(); renderAll(); }
+    });
+    $("hideDone").addEventListener("change", (e) => { state.hideDone = e.target.checked; save(); applyHideDone(); });
+
+    renderFares();
+    renderAll();
+  </script>
+</body>
+</html>
