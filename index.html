@@ -314,7 +314,7 @@
         </div>
         <button id="toggleBudgetBtn" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1">
           <span>💰</span>
-          <span id="budgetPillTotal">$4,986</span>
+          <span id="budgetPillTotal">$5,061</span>
         </button>
       </div>
 
@@ -326,7 +326,7 @@
             <button id="modePartnerBtn" class="px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition">Partner Split</button>
           </div>
           <button id="expandBudgetChevron" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1">
-            <span id="budgetStatusText">$14 under $5k</span>
+            <span id="budgetStatusText">$39 under $5,100</span>
             <svg id="budgetChevronIcon" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </button>
         </div>
@@ -334,8 +334,12 @@
         <!-- Expandable All-In Breakdown -->
         <div id="budgetDetails" class="hidden mt-2.5 pt-2.5 border-t border-orange-200/60 text-xs space-y-1.5">
           <div class="flex justify-between text-stone-600">
-            <span>Int'l Open-Jaw Flights & Visa</span>
-            <span class="font-semibold text-stone-900">$1,350</span>
+            <span>Int'l Open-Jaw Flights</span>
+            <span class="font-semibold text-stone-900">$1,285</span>
+          </div>
+          <div class="flex justify-between text-stone-600">
+            <span>China Visa</span>
+            <span class="font-semibold text-stone-900">$140</span>
           </div>
           <div class="flex justify-between text-stone-600">
             <span id="lodgingLabel">Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)</span>
@@ -355,7 +359,7 @@
           </div>
           <div class="pt-1.5 border-t border-orange-200/70 flex justify-between items-center font-bold text-stone-900">
             <span>Est. Per-Person All-In</span>
-            <span id="budgetTotalValue" class="text-emerald-700 text-sm">$4,986 / $5,000</span>
+            <span id="budgetTotalValue" class="text-emerald-700 text-sm">$5,061 / $5,100</span>
           </div>
           <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
             <div id="budgetProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 99%;"></div>
@@ -631,7 +635,7 @@
         summerTip: "Start your Yulong River bike ride by 7:30 AM before tour buses arrive, and take a midday AC break in a riverside café before climbing Xianggong Hill for golden hour.",
         categories: ["Nature & Hikes"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 3h",
-        transitSummary: "🚄 3h HSR from HK West Kowloon (~$35)",
+        transitSummary: "🚄 3h HSR from HK West Kowloon (~$61 to $67)",
         transitDetail: "Direct High-Speed Rail with co-located HK exit and Mainland China entry immigration right inside West Kowloon Station.",
         distanceKm: 580,
         lodgingSolo: 22, lodgingPartner: 20,
@@ -790,7 +794,7 @@
         daysLabel: "Days 32–36 • 5d",
         tempPill: "34°C Humid",
         climateNote: "34°C humid & misty — mountain summits are 5–6°C cooler than the valley.",
-        summerTip: "Stay in Wulingyuan town (not Zhangjiajie city) for 3 nights so you can walk into the East Gate at 7:00 AM, and book Tianmen Mountain Line A tickets 3–5 days ahead.",
+        summerTip: "Stay in Wulingyuan town (not Zhangjiajie city) for 3 nights so you can walk into the East Gate at 7:00 AM, and book Tianmen Mountain Route C tickets at least 7 days ahead. The long cable car (Lines A and B) is suspended.",
         categories: ["Nature & Hikes"],
         transitMode: "rail", transitIcon: "🚄", transitPill: "🚄 2.5h",
         transitSummary: "🚄 2.5h Direct HSR from Chongqing (~$35)",
@@ -804,7 +808,7 @@
           "Yuanjiajie Avatar Hallelujah Mountain quartz-sandstone pillars",
           "Bailong cliffside glass elevator & Tianzi Mountain vistas",
           "Shaded Golden Whip Stream canyon walk",
-          "Tianmen Mountain Skyway cable car & 999 steps to Heaven's Gate"
+          "Tianmen Mountain express cable car & 999 steps to Heaven's Gate"
         ]
       },
       {
@@ -1705,7 +1709,7 @@
 
     /**
      * =========================================================================
-     * 8. SOLO MIX ($4,986) VS. PARTNER SPLIT ($4,870) BUDGET CALCULATOR
+     * 8. SOLO MIX ($5,061) VS. PARTNER SPLIT ($4,945) BUDGET CALCULATOR
      * =========================================================================
      */
     function updateBudgetUI() {
@@ -1717,20 +1721,21 @@
         ? "px-2.5 py-1 rounded-full bg-stone-900 text-white transition"
         : "px-2.5 py-1 rounded-full text-stone-600 hover:text-stone-900 transition";
 
-      // Int'l $1,350 + Food $960 + Domestic $696 + Attractions $440 = $3,446
-      const base = 1350 + 960 + 696 + 440;
+      const cap = 5100;
+      // Flights $1,285 + Visa $140 + Food $960 + Domestic $696 + Attractions $440 = $3,521
+      const base = 1285 + 140 + 960 + 696 + 440;
       const lodging = isSolo ? 1540 : 1424;
-      const total = base + lodging; // $4,986 Solo | $4,870 Partner
-      const pct = Math.min(100, Math.round((total / 5000) * 100));
+      const total = base + lodging; // $5,061 Solo | $4,945 Partner
+      const pct = Math.min(100, Math.round((total / cap) * 100));
 
       document.getElementById("budgetPillTotal").textContent = `$${total.toLocaleString()}`;
       document.getElementById("lodgingLabel").textContent = isSolo
         ? "Lodging (Hostels + Private Yunnan/Shanxi, 59 nts)"
         : "Lodging (Split 3–4★ Hotels & Courtyards, 59 nts)";
       document.getElementById("lodgingCost").textContent = `$${lodging.toLocaleString()}`;
-      document.getElementById("budgetTotalValue").textContent = `$${total.toLocaleString()} / $5,000`;
+      document.getElementById("budgetTotalValue").textContent = `$${total.toLocaleString()} / $${cap.toLocaleString()}`;
       document.getElementById("budgetProgressBar").style.width = `${pct}%`;
-      document.getElementById("budgetStatusText").textContent = `$${(5000 - total).toLocaleString()} under $5k`;
+      document.getElementById("budgetStatusText").textContent = `$${(cap - total).toLocaleString()} under $${cap.toLocaleString()}`;
       document.getElementById("budgetNote").textContent = isSolo
         ? "Solo Mix: social hostels in megacities + private Yunnan/Shanxi rooms across 59 nights."
         : "Partner Split: splits 3–4★ Chinese hotels & boutique courtyards across 59 nights.";

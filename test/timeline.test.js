@@ -69,3 +69,57 @@ test("start dates outside the window are rejected", () => {
   assert.ok(T.isValidStart("2027-06-12"));
   for (const bad of ["2027-06-11", "2027-07-16", "", null, "soon"]) assert.ok(!T.isValidStart(bad));
 });
+
+test("rail fares match the map", () => {
+  for (const leg of T.RAIL) {
+    const stop = STOPS.find((s) => s.id === leg.id);
+    assert.ok(stop.transitSummary.includes(`(~${leg.cost})`), `${leg.id}: ${stop.transitSummary}`);
+  }
+});
+
+// Runs the map's own updateBudgetUI() against a stand-in page.
+function mapBudget(mode) {
+  const start = html.indexOf("function updateBudgetUI()");
+  const source = html.slice(start, html.indexOf("\n    }\n", start) + 6);
+  const els = {};
+  const document = { getElementById: (id) => (els[id] ??= { style: {} }) };
+  new Function("document", "state", `${source}\nupdateBudgetUI();`)(document, { budgetMode: mode });
+  return els;
+}
+
+test("the map's solo budget matches the timeline's", () => {
+  const page = fs.readFileSync(path.join(__dirname, "../timeline.html"), "utf8");
+  const amount = (label) => page.match(new RegExp(`<td>${label}[^<]*</td><td class="num">(\\$[\\d,]+)</td>`))[1];
+  const total = amount("Total"), cap = page.match(/against a (\$[\d,]+) cap/)[1];
+  const rows = ["Flight", "China visa", "Lodging", "Food", "Trains and domestic flights", "Attractions"].map(amount);
+  const num = (s) => +s.replace(/[$,]/g, "");
+  assert.equal(rows.reduce((sum, r) => sum + num(r), 0), num(total));
+
+  // The numbers written in the map's HTML, before any script runs.
+  const widget = html.slice(html.indexOf('id="budgetPillTotal"'), html.indexOf('id="budgetNote"'));
+  for (const row of rows) assert.ok(widget.includes(`>${row}<`), row);
+  const written = (id) => html.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`))[1];
+
+  const live = mapBudget("solo");
+  const expected = {
+    budgetPillTotal: total,
+    budgetTotalValue: `${total} / ${cap}`,
+    budgetStatusText: `$${num(cap) - num(total)} under ${cap}`
+  };
+  for (const [id, text] of Object.entries(expected)) {
+    assert.equal(live[id].textContent, text);
+    assert.equal(written(id), text);
+  }
+});
+
+test("the map's partner budget uses the same cap", () => {
+  const live = mapBudget("partner");
+  assert.equal(live.budgetTotalValue.textContent, "$4,945 / $5,100");
+  assert.equal(live.budgetStatusText.textContent, "$155 under $5,100");
+});
+
+test("the map doesn't send you to Tianmen's suspended cable car", () => {
+  const stop = STOPS.find((s) => s.id === "zhangjiajie");
+  assert.doesNotMatch(JSON.stringify(stop), /Line A|Skyway/);
+  assert.match(stop.summerTip, /Route C/);
+});

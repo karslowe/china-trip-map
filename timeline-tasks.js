@@ -49,7 +49,7 @@
   ];
 
   const RAIL = [
-    { id: "guilin", day: 5, from: "Hong Kong West Kowloon", to: "Guilin West", hours: "3h", cost: "$61 to $67", note: "Three direct trains a day, at about 10:00, 11:15 and 11:50 AM. The map's $35 estimate is too low." },
+    { id: "guilin", day: 5, from: "Hong Kong West Kowloon", to: "Guilin West", hours: "3h", cost: "$61 to $67", note: "Three direct trains a day, at about 10:00, 11:15 and 11:50 AM." },
     { id: "dali", day: 9, from: "Guilin", to: "Dali", hours: "7h", cost: "$58", note: "Goes via Kunming. If you change trains there, book both parts." },
     { id: "lijiang", day: 13, from: "Dali", to: "Lijiang", hours: "2h", cost: "$12" },
     { id: "chongqing", day: 27, from: "Chengdu", to: "Chongqing", hours: "1.2h", cost: "$22" },
@@ -120,15 +120,15 @@
     add("documents", "d-pass", "2026-12-26", "2027-01-04", "Check your passport",
       "it's valid for at least six months after you fly home and has two blank visa pages.",
       { note: "If not, renew it before anything else." });
-    add("documents", "d-docs", "2027-01-04", "2027-01-15", "Find your consulate and gather visa documents",
-      "you know which consulate covers your address and have clear photos of every document to upload.",
-      { note: "It goes by where you live: San Francisco covers Northern California, Los Angeles covers Southern California. The $140 fee is confirmed through Dec 31, 2027.",
+    add("documents", "d-docs", "2027-01-04", "2027-01-15", "Gather your visa documents",
+      "you have clear photos of every document to upload, including proof of your Northern California address.",
+      { note: "Apply through the San Francisco consulate, which covers Northern California. For proof of address it accepts a driver's license, state ID, utility bill or bank statement. The $140 fee is confirmed through Dec 31, 2027.",
         link: ["Official requirements", "https://sanfrancisco.china-consulate.gov.cn/eng/lsfw/lszj/zgqz/202509/t20250926_11717536.htm"] });
     add("documents", "d-apply", "2027-01-18", "2027-01-29", "Submit the visa application online",
       "it's submitted and you can see its status.",
       { note: "Ask for a stay of at least 60 days. Log in every few days, since they may ask for more documents.",
         link: ["Application site", "https://consular.mfa.gov.cn/VISA/"] });
-    add("documents", "d-drop", "2027-02-01", "2027-02-12", "Hand in your passport at the consulate",
+    add("documents", "d-drop", "2027-02-01", "2027-02-12", "Hand in your passport at the San Francisco consulate",
       "you have a pickup slip.",
       { note: "Go once the status reads \"Passport to be submitted\", within 30 days. It's in person, with no appointment. Lunar New Year is Feb 6, so check for closures." });
     add("documents", "d-visa", "2027-02-12", "2027-02-26", "Collect the visa and check it",
