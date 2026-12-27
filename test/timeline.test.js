@@ -109,7 +109,7 @@ test("every task has valid dates, a done condition and a stream, for every start
 test("moving the start date moves trip tasks but not planning tasks", () => {
   const a = T.buildTasks("2027-06-23"), b = T.buildTasks("2027-06-25");
   assert.equal(find(b, "r-beijing").by, T.addDays(find(a, "r-beijing").by, 2));
-  assert.equal(find(b, "f-book").by, find(a, "f-book").by);
+  assert.equal(find(b, "f-early").by, find(a, "f-early").by);
 });
 
 test("the default flight search link matches the handoff's link", () => {
@@ -435,4 +435,85 @@ test("the map warns that drones can't be carried into Beijing", () => {
   const day = `Day ${T.STAYS.find((s) => s.id === "beijing").from}`;
   assert.ok(beijing.note.includes(day));
   assert.match(html, new RegExp(`id="droneLegend"[\\s\\S]{0,1600}${day}`));
+});
+
+test("the visa plan runs in order, and counts back from the day you enter mainland China", () => {
+  const tasks = T.buildTasks("2027-06-23"), dates = (id) => [find(tasks, id).from, find(tasks, id).by];
+  assert.deepEqual(dates("d-passport"), ["2026-12-26", "2027-01-02"]);
+  assert.deepEqual(dates("d-bank"), ["2026-12-26", "2027-01-02"]);
+  assert.deepEqual(dates("d-statement"), ["2027-01-08", "2027-01-10"]);
+  assert.deepEqual(dates("d-photo"), ["2027-02-05", "2027-02-19"]);
+  assert.deepEqual(dates("d-apply"), ["2027-03-30", "2027-04-06"]); // 90 days before Jun 28
+  assert.deepEqual(dates("d-drop"), ["2027-04-06", "2027-04-16"]);
+  assert.deepEqual(dates("d-visa"), ["2027-04-12", "2027-04-23"]);
+  assert.deepEqual(dates("d-bank-back"), ["2027-06-01", "2027-06-07"]);
+  assert.deepEqual(dates("d-card"), ["2027-06-24", "2027-06-27"]);
+  assert.match(find(tasks, "d-apply").note, /Tue Mar 30[\s\S]*Mon Jun 28/);
+  assert.match(find(tasks, "d-card").done, /Mon Jun 28/);
+  assert.match(find(tasks, "d-card").note, /not the flight/);
+  assert.doesNotMatch(JSON.stringify(tasks), /six months after|72.hour/);
+});
+
+test("a new start date moves the visa window and arrival card, but not the bank and holiday dates", () => {
+  const a = T.buildTasks("2027-06-23"), b = T.buildTasks("2027-06-30");
+  for (const id of ["d-apply", "d-status", "d-drop", "d-visa", "d-stay", "d-card", "f-book", "s-ins", "l-hk"]) {
+    assert.equal(find(b, id).by, T.addDays(find(a, id).by, 7), id);
+  }
+  for (const id of ["d-passport", "d-bank", "d-statement", "d-photo", "d-bank-back", "f-early"]) {
+    assert.deepEqual([find(b, id).from, find(b, id).by], [find(a, id).from, find(a, id).by], id);
+  }
+  for (let s = T.MIN_START; s <= T.MAX_START; s = T.addDays(s, 1)) {
+    const visa = T.visaDates(s), stay = T.mainlandStay(s);
+    assert.equal(T.addDays(visa.opens, 90), stay.enter, s);
+    assert.equal(stay.days, 56, s);
+    assert.ok(find(T.buildTasks(s), "d-visa").by < s, s);
+  }
+});
+
+test("the mainland stay is checked against a 60-day visa", () => {
+  assert.deepEqual(T.mainlandStay("2027-06-23"), { enter: "2027-06-28", leave: "2027-08-22", days: 56, limit: 60, spare: 4 });
+  const task = find(T.buildTasks("2027-06-23"), "d-stay");
+  assert.match(task.note, /Jun 28 to Aug 22 is 56 days/);
+  assert.match(task.note, /4 to spare/);
+  assert.match(task.note, /Plan for 60 days/);
+
+  // Exactly 60 days still fits. One more doesn't.
+  assert.match(T.stayText(T.mainlandStay("2027-06-23", 60, 64)), /60 days[\s\S]*0 to spare/);
+  const over = T.mainlandStay("2027-06-23", 60, 65);
+  assert.equal(over.spare, -1);
+  assert.match(T.stayText(over), /61 days[\s\S]*1 too many[\s\S]*Hong Kong and back/);
+  assert.doesNotMatch(T.stayText(over), /to spare/);
+  assert.match(T.stayText(T.mainlandStay("2027-06-23", 30)), /26 too many/);
+});
+
+test("the flight waits for the visa, or is bought early on purpose", () => {
+  for (let s = T.MIN_START; s <= T.MAX_START; s = T.addDays(s, 1)) {
+    const tasks = T.buildTasks(s), by = (id) => find(tasks, id).by;
+    assert.ok(find(tasks, "f-book").from >= find(tasks, "d-visa").from, s);
+    assert.ok(by("f-book") > by("d-visa"), s);
+    for (const id of ["f-confirm", "l-hk", "l-beijing", "l-shanghai", "f-sched-1"]) assert.ok(by(id) > by("f-book"), `${s} ${id}`);
+    // Insurance is due within 14 days of the first day you could book, so it's in time whenever you do.
+    assert.equal(by("s-ins"), T.addDays(find(tasks, "f-book").from, 14), s);
+    for (const id of ["f-early", "f-book"]) assert.match(find(tasks, id).note, /insurance within 14 days/, id);
+    // The steps along the top of the page stay in date order.
+    const steps = T.PATH.map((step) => step.ids.map(by).sort().pop());
+    assert.deepEqual(steps, [...steps].sort(), s);
+  }
+  const tasks = T.buildTasks("2027-06-23"), early = find(tasks, "f-early");
+  assert.deepEqual([early.from, early.by], ["2027-03-01", "2027-03-07"]);
+  assert.match(early.done + early.note, /cancel or change[\s\S]*Apr 12/);
+  assert.equal(find(tasks, "f-book").by, "2027-04-26");
+  const all = page + JSON.stringify(tasks) + JSON.stringify(T.STREAMS);
+  assert.doesNotMatch(all, /Mar 31|early March|Mar 1 to 7/);
+  assert.match(page, /data-visa="collect"/);
+});
+
+test("consulate visits start and end on days it's open, and the visa is checked before the flight", () => {
+  for (let s = T.MIN_START; s <= T.MAX_START; s = T.addDays(s, 1)) {
+    const tasks = T.buildTasks(s);
+    for (const id of ["d-drop", "d-visa"]) for (const day of [find(tasks, id).from, find(tasks, id).by]) {
+      assert.ok(![0, 6].includes(T.weekday(day)) && !["2027-04-05", "2027-05-31"].includes(day), `${s} ${id} ${day}`);
+    }
+    assert.match(find(tasks, "d-visa").done, /at least 56 days per stay/);
+  }
 });

@@ -180,9 +180,10 @@
           </table>
           <p class="small">Lowest totals on Google Flights on Dec 25, 2026. Open a date to see today's price.</p>
           <ul class="rules">
-            <li><b>$1,200 or less</b> on Cathay with firm dates: book it. Before the visa arrives, that means risking a nonrefundable ticket.</li>
+            <li><b>Before the visa arrives,</b> around <span data-visa="collect">Apr 12</span>: only buy a fare you can cancel or change, or accept that you could lose the money. Cathay charges a fee to cancel, so check it first.</li>
+            <li><b>$1,200 or less</b> on Cathay with firm dates: worth buying early on those terms.</li>
             <li><b>Above $1,350</b> for two checks in a row: compare the two one-ways, $1,057 together. They take 28 hours out through Seoul and cost you a day in Hong Kong.</li>
-            <li><b>Mar 1 to 7:</b> book the best fare available. Mar 31 is the last day.</li>
+            <li><b>Once you have the visa:</b> book the best fare available, by <span data-visa="bookBy">Apr 26</span>. It may be higher than in March.</li>
           </ul>
         </section>
         <section id="budget">
@@ -408,10 +409,17 @@
         `<li><b>${T.STAYS.find((s) => s.id === id).name}:</b> ${days.join(", ")}</li>`).join("");
     }
 
+    // Fill in the visa dates written into the page's text.
+    function renderVisaDates() {
+      const visa = T.visaDates(state.start);
+      document.querySelectorAll("[data-visa]").forEach((el) => { el.textContent = T.fmt(visa[el.dataset.visa]); });
+    }
+
     function renderAll() {
       $("hideDone").checked = state.hideDone;
       tasks = T.buildTasks(state.start);
       renderTicket();
+      renderVisaDates();
       renderRest();
       renderProgress();
       renderList();

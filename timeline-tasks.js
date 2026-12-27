@@ -22,7 +22,7 @@
     /^\d{4}-\d{2}-\d{2}$/.test(iso || "") && iso >= MIN_START && iso <= MAX_START;
 
   const STREAMS = [
-    { id: "flight", name: "International flight", goal: "One Cathay Pacific multi-city ticket at the best fare available by early March." },
+    { id: "flight", name: "International flight", goal: "One Cathay Pacific multi-city ticket at the best fare available once the visa is in hand." },
     { id: "documents", name: "Documents", goal: "Passport and visa in hand before you pay for a nonrefundable flight." },
     { id: "transport", name: "Trains and domestic flights", goal: "Every leg booked the day it opens, or soon after." },
     { id: "lodging", name: "Lodging", goal: "59 paid nights for about $1,465 travelling solo, with free cancellation until the flight is booked. Compare each stay on Ctrip (携程旅行) and Trip.com." },
@@ -31,10 +31,11 @@
   ];
 
   // Nights and nightly rates match the map's solo mode. dorm marks the cities where that's a hostel bed, not a private room.
+  // Stays with no `by` are booked soon after the international flight.
   const STAYS = [
-    { id: "hk", name: "Hong Kong", from: 1, to: 5, rate: 44, by: "2027-03-21" },
-    { id: "beijing", name: "Beijing", from: 39, to: 45, rate: 18, dorm: true, by: "2027-03-21" },
-    { id: "shanghai", name: "Shanghai", from: 50, to: 60, rate: 22, dorm: true, by: "2027-03-21" },
+    { id: "hk", name: "Hong Kong", from: 1, to: 5, rate: 44 },
+    { id: "beijing", name: "Beijing", from: 39, to: 45, rate: 18, dorm: true },
+    { id: "shanghai", name: "Shanghai", from: 50, to: 60, rate: 22, dorm: true },
     { id: "zhangjiajie", name: "Zhangjiajie", from: 26, to: 29, rate: 24, by: "2027-04-30", note: "Spend the first night in Zhangjiajie city, close to Tianmen Mountain, and the other 2 in Wulingyuan, so you can walk to the park's East Gate at 7:00 AM." },
     { id: "pingyao", name: "Pingyao", from: 33, to: 35, rate: 22, by: "2027-04-30", note: "A courtyard guesthouse inside the old walls." },
     { id: "hongcun", name: "Hongcun", from: 49, to: 50, rate: 45, by: "2027-04-30", note: "A guesthouse inside the village, so you see it after the day visitors leave. The rate is an assumption, so check it." },
@@ -65,7 +66,8 @@
     { id: "shanghai", day: 50, from: "Huangshan North", to: "Shanghai", hours: "5h with the coach", yuan: 242, note: "The price includes the coach from Hongcun to Huangshan North." }
   ];
 
-  const FARE_CHECKS = ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08", "2027-02-15", "2027-02-22"];
+  const FARE_CHECKS = ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08", "2027-02-15", "2027-02-22",
+    "2027-03-15", "2027-03-29", "2027-04-12"];
 
   // Google Flights multi-city search: SFO to HKG on the start date, PVG to SFO on Day 60.
   function flightSearchUrl(start) {
@@ -86,6 +88,32 @@
 
   // The trip day you arrive at a stay, so bookings move when the itinerary does.
   const arrive = (id) => STAYS.find((s) => s.id === id).from;
+
+  // The days in mainland China, counting both ends. Hong Kong doesn't count. limit is the visa's days per stay.
+  function mainlandStay(start, limit = 60, lastDay = TRIP_DAYS) {
+    const firstDay = arrive("guilin"), days = lastDay - firstDay + 1;
+    return { enter: addDays(start, firstDay), leave: addDays(start, lastDay), days, limit, spare: limit - days };
+  }
+  const stayText = ({ enter, leave, days, limit, spare }) =>
+    `${fmt(enter)} to ${fmt(leave)} is ${days} days in mainland China, counting both ends. ` + (spare >= 0
+      ? `That fits a ${limit}-day stay with ${spare} to spare, so you don't need to leave and come back.`
+      : `That's ${-spare} too many for a ${limit}-day stay. A trip out to Hong Kong and back starts the count again.`);
+
+  // The nearest day the consulate's visa office is open, going forward (1) or back (-1).
+  // Its 2027 closures that fall in the visa window: Qingming and Memorial Day.
+  const VISA_OFFICE_CLOSED = ["2027-04-05", "2027-05-31"];
+  function officeDay(day, step) {
+    while ([0, 6].includes(weekday(day)) || VISA_OFFICE_CLOSED.includes(day)) day = addDays(day, step);
+    return day;
+  }
+
+  // The visa form won't take an arrival more than 90 days away, so the visa sets when the flight can be booked.
+  function visaDates(start) {
+    const opens = addDays(mainlandStay(start).enter, -90);
+    const after = (n) => addDays(opens, n);
+    return { opens, applyBy: after(7), drop: officeDay(after(7), 1), dropBy: officeDay(after(17), -1),
+      collect: officeDay(after(13), 1), collectBy: officeDay(after(24), -1), bookBy: after(27), hotelsBy: after(40), stayBy: after(62) };
+  }
 
   // The Forbidden City closes on Mondays: use the first other day after arriving.
   function forbiddenCityVisit(start) {
@@ -135,6 +163,7 @@
     const lijiang = arrive("lijiang"), shangrila = arrive("shangrila"), chongqing = arrive("chongqing"),
       zhangjiajie = arrive("zhangjiajie"), xian = arrive("xian"), datong = arrive("datong"), beijing = arrive("beijing");
     const plan = plannedDays(start);
+    const visa = visaDates(start), stay = mainlandStay(start);
     const [suzhou, ...suzhouBackups] = suzhouDays(start);
     // In California, a sale that opens in China's morning is still the afternoon before.
     const saleNote = ({ opens, act, fromHome }) => fromHome
@@ -155,13 +184,17 @@
       add("flight", `f-check-${i + 1}`, date, date, `Fare check ${i + 1} of ${FARE_CHECKS.length}`,
         "you've logged the Cathay total with the exact flights home, and compared the two one-ways.",
         { fare: true, link: ["Open the search", flightSearchUrl(start)] }));
-    add("flight", "f-book", "2027-03-01", "2027-03-07", "Book the international flight",
+    add("flight", "f-early", "2027-03-01", "2027-03-07", "Decide whether to buy the flight before the visa",
+      "you've bought a fare you can cancel or change, or you've decided to wait.",
+      { note: `The visa won't arrive before about ${fmt(visa.collect)}. If you buy sooner, get a fare you can cancel or change, or accept that you could lose the money. Cathay charges a fee to cancel any economy fare, usually lowest on Flex, so check it before you pay. If you buy, get travel insurance within 14 days. If you wait, the fare may be higher.`,
+        link: ["Cathay's fare types", "https://flights.cathaypacific.com/en_US/fare-classes.html"] });
+    add("flight", "f-book", visa.collect, visa.bookBy, "Book the international flight",
       "one ticket covers San Francisco to Hong Kong and Shanghai to San Francisco.",
-      { note: "Book the best fare available, even if it hasn't dropped. Before paying, check the full total and the bag allowance. Hard deadline: Mar 31." });
-    add("flight", "f-confirm", "2027-03-07", "2027-03-08", "Check the booking",
+      { note: "Wait until you've checked the visa, then book the best fare available, even if it hasn't dropped. Before paying, check the full total and the bag allowance. Then buy travel insurance within 14 days." });
+    add("flight", "f-confirm", visa.bookBy, addDays(visa.bookBy, 1), "Check the booking",
       "the name matches your passport, the confirmation is saved somewhere private, and seats are chosen.",
       { note: "Do this within 24 hours of booking, whenever that is." });
-    ["2027-04-01", "2027-05-01", "2027-06-01"].forEach((date, i) =>
+    [D(-38), D(-22), D(-8)].forEach((date, i) =>
       add("flight", `f-sched-${i + 1}`, date, date, "Check for flight schedule changes",
         "the flights are unchanged and the Hong Kong connection home is still about 2 hours."));
     add("flight", "f-in-out", D(-1), D(-1), "Check in for the flight to Hong Kong", "you have your boarding pass.");
@@ -170,26 +203,44 @@
       { note: "At Shanghai Pudong, confirm your bag is tagged all the way to SFO. The first metro and maglev are too late for an 8:35 AM flight, so arrange a taxi, about ¥230 ($34)." });
 
     // ---- Documents
-    add("documents", "d-pass", "2026-12-26", "2027-01-04", "Check your passport",
-      "it's valid for at least six months after you fly home and has two blank visa pages.",
-      { note: "If not, renew it before anything else." });
-    add("documents", "d-docs", "2027-01-04", "2027-01-15", "Gather your visa documents",
-      "you have clear photos of every document to upload, including proof of your Northern California address.",
-      { note: "Apply through the San Francisco consulate, which covers Northern California. For proof of address it accepts a driver's license, state ID, utility bill or bank statement. The $140 fee is confirmed through Dec 31, 2027.",
-        link: ["Official requirements", "https://sanfrancisco.china-consulate.gov.cn/eng/lsfw/lszj/zgqz/202509/t20250926_11717536.htm"] });
-    add("documents", "d-apply", "2027-01-18", "2027-01-29", "Submit the visa application online",
+    add("documents", "d-passport", "2026-12-26", "2027-01-02", "Check your passport",
+      "it's valid past mid-2028 and has two facing blank pages marked \"Visas\".",
+      { note: "A 10-year visa needs more than 12 months left on the passport when you apply. If yours falls short, renew it before anything else." });
+    add("documents", "d-bank", "2026-12-26", "2027-01-02", "Change your bank mailing address",
+      "the account you'll use for proof of address shows your Northern California one, and you've checked a day later that it saved.",
+      { note: "Update the billing ZIP anywhere the account is on autopay." });
+    add("documents", "d-statement", "2027-01-08", "2027-01-10", "Download your bank statement",
+      "you have page 1 as a clear JPG or PNG, and it shows the new address.",
+      { note: "Download the monthly statement PDF, then export page 1. The visa site only takes images, so no PDFs, and don't use a cropped app screenshot. If it still shows the old address, try again Feb 8 to 10." });
+    add("documents", "d-photo", "2027-02-05", "2027-02-19", "Get your visa photo and scans ready",
+      "you have the photo, plus scans of the passport's photo page and the two facing blank visa pages.",
+      { note: "Don't submit yet. The visa office is closed Feb 5, 8 and 9 for Lunar New Year, and reviews may be slow. The photo is a JPEG, 354 to 420 pixels wide, 472 to 560 high and 40 to 120 KB, on plain white with your ears and forehead showing. Wear a dark top and no glasses.",
+        link: ["Official photo rules", "https://fj.china-embassy.gov.cn/eng/lsfw/hzqz/202507/P020260610621030453520.pdf"] });
+    add("documents", "d-apply", visa.opens, visa.applyBy, "Submit the visa application online",
       "it's submitted and you can see its status.",
-      { note: "Ask for a stay of at least 60 days. Log in every few days, since they may ask for more documents.",
+      { note: `${fmtDay(visa.opens)} is the first day. The form won't take an arrival more than 90 days away, and you reach mainland China on ${fmtDay(stay.enter)}. Choose San Francisco, L (tourism), multiple entry and 120 months, and ask for 90 days per stay. Your given name is your first and middle names, exactly as in the passport. Type your address exactly as on the statement, and upload only that as proof. Never enter a Social Security number. You don't need flight or hotel bookings.`,
         link: ["Application site", "https://consular.mfa.gov.cn/VISA/"] });
-    add("documents", "d-drop", "2027-02-01", "2027-02-12", "Hand in your passport at the San Francisco consulate",
+    add("documents", "d-status", addDays(visa.opens, 1), visa.dropBy, "Check the application once a day",
+      "it says \"Passport to be submitted\".",
+      { note: "If it says \"Rejected and to be modified\", fix it and resubmit. Don't cancel it. Keep a second proof of address ready in case they ask.",
+        link: ["Official form guide", "https://us.china-embassy.gov.cn/eng/lsfw/zj/qz2021/202509/t20250920_11712388.htm"] });
+    add("documents", "d-drop", visa.drop, visa.dropBy, "Hand in your passport at the San Francisco consulate",
       "you have a pickup slip.",
-      { note: "Go once the status reads \"Passport to be submitted\", within 30 days. It's in person, with no appointment. Lunar New Year is Feb 6, so check for closures." });
-    add("documents", "d-visa", "2027-02-12", "2027-02-26", "Collect the visa and check it",
-      "\"duration of each stay\" is 60 days or more, and your name and passport number are right.",
-      { note: "You'll be in mainland China for 56 days in one stay. A 30-day stay won't work." });
-    add("documents", "d-card", D(-2), D(4), "Fill in the China arrival card",
-      "you've submitted it for your entry on " + fmtDay(D(5)) + ".",
-      { note: "It's free. Any site that charges is fake.", link: ["Official form", "https://s.nia.gov.cn/ArrivalCardFillingPC/"] });
+      { note: "Go within 30 days of \"Passport to be submitted\", with a color printout of the barcode page. It's at 1450 Laguna St, with the visa entrance on Geary Blvd, Mon to Fri, 9:30 AM to 2:30 PM. It's closed Apr 5 and May 31. There are no appointments and no mail. Tue to Thu at 9:30 AM or 1:15 to 2:00 PM is best. Someone else can go for you, or a courier for about $75 to $100 plus shipping. You can't travel abroad while they have your passport.",
+        link: ["Official requirements", "https://sanfrancisco.china-consulate.gov.cn/eng/lsfw/lszj/zgqz/202509/t20250926_11717536.htm"] });
+    add("documents", "d-visa", visa.collect, visa.collectBy, "Collect the visa and check it",
+      `your name, passport number and 10-year validity are right, and it allows at least ${stay.days} days per stay.`,
+      { note: "Check it all before you leave the counter. It's ready about 4 business days after you hand in the passport. It's $140, or $165 for express, by Visa, Mastercard, money order or cashier's check.",
+        link: ["Official fees", "https://sanfrancisco.china-consulate.gov.cn/eng/lsfw/lszj/notice/202612/t20261222_12083996.htm"] });
+    add("documents", "d-stay", visa.collectBy, visa.stayBy, "Check the trip fits your visa",
+      `the visa's days per stay cover your ${stay.days} days in mainland China.`,
+      { note: `Plan for 60 days until you see the visa. Many have allowed 90 lately, but the officer decides. ${stayText(stay)} Hong Kong doesn't count.` });
+    add("documents", "d-bank-back", "2027-06-01", "2027-06-07", "Change your bank mailing address back",
+      "the account shows your permanent address again.", { note: "Update the billing ZIP on autopay too." });
+    add("documents", "d-card", D(1), D(4), "Fill in the China arrival card",
+      `you've submitted it for your entry on ${fmtDay(stay.enter)}.`,
+      { note: "It's for the train into mainland China, not the flight to Hong Kong. Do it once you have the train and your first mainland address. It's free, and any site that charges is fake.",
+        link: ["Official form", "https://s.nia.gov.cn/ArrivalCardFillingPC/"] });
 
     // ---- Trains and domestic flights
     add("transport", "t-check", "2027-04-01", "2027-04-15", "Check which domestic flights run on your dates",
@@ -243,9 +294,9 @@
       if (s.id === "shanghai") notes.push("One long stay, so ask for a weekly rate. The flight home leaves at 8:35 AM, so you'd take an early taxi to Pudong.");
       if (s.id === "xian") notes.push(`You sleep on the train the first night, but book it anyway so the room is ready. Tell the hotel you'll arrive around 6:15 AM on ${fmtDay(D(s.from + 1))}, so they don't give it away.`);
       if (s.dorm) notes.push("Look for a guest security rating of 9 or higher, lockers, bed curtains, air conditioning and free cancellation, and check that it takes foreign guests. With a partner, book a private room instead.");
-      if (s.by === "2027-03-21") notes.push("Within two weeks of booking the flight.");
+      if (!s.by) notes.push("Within two weeks of booking the flight.");
       if (s.id !== "hk" && !s.dorm) notes.push("Confirm they accept foreign passports.");
-      add("lodging", `l-${s.id}`, null, s.by, `Book ${s.name}, ${nights} ${nights === 1 ? "night" : "nights"}`,
+      add("lodging", `l-${s.id}`, null, s.by || visa.hotelsBy, `Book ${s.name}, ${nights} ${nights === 1 ? "night" : "nights"}`,
         `you have a refundable ${s.dorm ? "dorm bed" : "room"} for ${fmt(D(s.from))} to ${fmt(D(s.to))} at about $${s.rate} a night.`,
         { note: notes.filter(Boolean).join(" ") });
     });
@@ -284,9 +335,9 @@
     // ---- Insurance and setup
     add("setup", "s-card", "2027-02-01", "2027-02-26", "Check what your credit card covers",
       "you know whether it covers trip delays and missed connections.", { note: "Do this before you pay for the flight with it." });
-    add("setup", "s-ins", "2027-03-07", "2027-03-21", "Buy travel insurance",
+    add("setup", "s-ins", visa.collect, addDays(visa.collect, 14), "Buy travel insurance",
       "you have medical and delay cover that includes altitudes up to 4,700 m.",
-      { note: "Within 14 days of booking the flight. This isn't in the budget yet. If you plan to do a via ferrata, climbing or a zip line, check that those are covered." });
+      { note: "Within 14 days of booking the flight, so sooner if you buy it early. This isn't in the budget yet. If you plan to do a via ferrata, climbing or a zip line, check that those are covered." });
     add("setup", "s-pay", "2027-03-01", "2027-03-07", "Set up Alipay", "your US card is linked and your passport is verified.",
       { note: "Do this first, so you can pay on Ctrip. Set up WeChat Pay later as a backup." });
     add("setup", "s-wechat", "2027-05-01", "2027-06-01", "Set up WeChat Pay", "your US card is linked and your passport is verified.",
@@ -312,7 +363,7 @@
   // Each step has to finish before the next one is safe to start.
   const PATH = [
     { name: "Dates settled", ids: ["f-dates"] },
-    { name: "Passport checked", ids: ["d-pass"] },
+    { name: "Passport checked", ids: ["d-passport"] },
     { name: "Visa submitted", ids: ["d-apply"] },
     { name: "Visa in hand", ids: ["d-visa"] },
     { name: "Flight booked", ids: ["f-book"] },
@@ -324,7 +375,7 @@
   const byDate = (a, b) => a.by.localeCompare(b.by) || (a.from || a.by).localeCompare(b.from || b.by);
 
   const api = { DEFAULT_START, MIN_START, MAX_START, TRIP_DAYS, YUAN_PER_USD, STREAMS, STAYS, RAIL, PATH,
-    addDays, weekday, fmt, fmtDay, isValidStart, flightSearchUrl, railSale, forbiddenCityVisit, suzhouDays, plannedDays, restDays, buildTasks, byDate };
+    addDays, weekday, fmt, fmtDay, isValidStart, flightSearchUrl, railSale, forbiddenCityVisit, suzhouDays, plannedDays, restDays, mainlandStay, stayText, visaDates, buildTasks, byDate };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Timeline = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
