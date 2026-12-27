@@ -42,13 +42,22 @@ test("stays match the map's days, order and nightly rates", () => {
     assert.equal(stays[i].from, +stop.daysLabel.match(/\d+/)[0]);
     assert.equal(stays[i].to, i < STOPS.length - 1 ? stays[i + 1].from : T.TRIP_DAYS);
     assert.equal(stays[i].rate, stop.lodgingSolo);
-    assert.equal(stays[i].trainNights || 0, stop.trainNights || 0);
+    assert.equal(!!stays[i].dorm, !!stop.dorm, stop.id);
   });
   const total = (f) => stays.reduce((sum, s) => sum + f(s), 0);
   assert.equal(total((s) => s.to - s.from), 59);
-  const paid = (s) => s.to - s.from - (s.trainNights || 0);
-  assert.equal(total(paid), 58);
-  assert.equal(total((s) => paid(s) * s.rate), 1612);
+  assert.equal(total((s) => (s.to - s.from) * s.rate), 1465);
+});
+
+test("solo dorm beds are only in Beijing and Shanghai, with notes on what to look for", () => {
+  assert.deepEqual(STOPS.filter((s) => s.dorm).map((s) => [s.id, s.lodgingSolo]), [["beijing", 18], ["shanghai", 22]]);
+  const tasks = T.buildTasks("2027-06-23");
+  for (const stay of T.STAYS) {
+    const task = find(tasks, `l-${stay.id}`);
+    if (!stay.dorm) { assert.match(task.done, /refundable room/); continue; }
+    assert.match(task.done, /dorm bed/);
+    for (const need of [/security rating of 9 or higher/, /lockers/, /bed curtains/, /air conditioning/, /foreign guests/, /free cancellation/, /partner/]) assert.match(task.note, need, stay.id);
+  }
 });
 
 test("rail legs match the map's rail stops", () => {
@@ -57,12 +66,19 @@ test("rail legs match the map's rail stops", () => {
   assert.deepEqual([...legs], expected);
 });
 
-test("Xi'an is reached by a sleeper from Chongqing, and its first night isn't a hotel", () => {
+test("Xi'an is reached by a soft sleeper from Chongqing, with the room booked from the night before", () => {
   const legs = T.RAIL.filter((r) => (r.stop || r.id) === "xian");
   assert.deepEqual(legs.map((r) => [r.from, r.to]), [["Zhangjiajie West", "Chongqing East"], ["Chongqing West", "Xi'an East"]]);
   const stay = find(T.buildTasks("2027-06-23"), "l-xian");
-  assert.match(stay.title, /3 nights/);
-  assert.match(stay.done, /Jul 23 to Jul 26/);
+  assert.match(stay.title, /4 nights/);
+  assert.match(stay.done, /Jul 22 to Jul 26/);
+  assert.match(stay.note, /6:15 AM on Fri Jul 23/);
+  const berth = find(T.buildTasks("2027-06-23"), "r-xian");
+  assert.match(berth.note, /soft lower berth/);
+  assert.equal(legs[1].yuan, 274);
+  const stop = STOPS.find((s) => s.id === "xian");
+  for (const text of [berth.note, stop.transitDetail]) assert.match(text, /9h49[^.]*¥683/);
+  assert.doesNotMatch(html + page + JSON.stringify(T.buildTasks("2027-06-23")), /hard sleeper/i);
 });
 
 test("rail sales open 14 days before travel, a day earlier in California", () => {
@@ -131,11 +147,11 @@ test("the map's solo budget matches the timeline's", () => {
   const amount = (label) => page.match(new RegExp(`<td>${label}[^<]*</td><td class="num">(\\$[\\d,]+)</td>`))[1];
   const total = amount("Total"), cap = page.match(/against a (\$[\d,]+) cap/)[1];
   const rows = ["Flight", "China visa", "Lodging", "Food", "Between cities", "Local transport", "Attractions", "Wulong and Dazu"].map(amount);
-  assert.deepEqual(rows, ["$1,285", "$140", "$1,612", "$960", "$641", "$268", "$440", "$85"]);
-  assert.equal(total, "$5,431");
+  assert.deepEqual(rows, ["$1,285", "$140", "$1,465", "$960", "$698", "$268", "$440", "$85"]);
+  assert.equal(total, "$5,341");
   assert.equal(cap, "$5,100");
-  assert.match(page, /\$331 over/);
-  assert.equal(usd(STOPS.reduce((sum, s) => sum + (s.legYuan || 0), 0)), 641);
+  assert.match(page, /\$241 over/);
+  assert.equal(usd(STOPS.reduce((sum, s) => sum + (s.legYuan || 0), 0)), 698);
   assert.equal(usd(STOPS.reduce((sum, s) => sum + s.localYuan, 0)), 268);
   const num = (s) => +s.replace(/[$,]/g, "");
   assert.equal(rows.reduce((sum, r) => sum + num(r), 0), num(total));
@@ -148,19 +164,24 @@ test("the map's solo budget matches the timeline's", () => {
   const live = mapBudget("solo");
   const expected = {
     budgetPillTotal: total,
+    lodgingLabel: "Lodging (Dorms in Beijing & Shanghai, 59 nts)",
+    budgetNote: live.budgetNote.textContent,
     budgetTotalValue: `${total} / ${cap}`,
     budgetStatusText: `$${Math.abs(num(cap) - num(total))} ${num(total) > num(cap) ? "over" : "under"} ${cap}`
   };
   for (const [id, text] of Object.entries(expected)) {
     assert.equal(live[id].textContent, text);
-    assert.equal(written(id), text);
+    assert.equal(written(id).trim(), text);
   }
 });
 
 test("the map's partner budget uses the same cap", () => {
   const live = mapBudget("partner");
-  assert.equal(live.budgetTotalValue.textContent, "$5,251 / $5,100");
-  assert.equal(live.budgetStatusText.textContent, "$151 over $5,100");
+  assert.equal(live.lodgingCost.textContent, "$1,454"); // private rooms everywhere, plus the extra Xi'an night
+  assert.equal(live.transportCost.textContent, "$698");
+  assert.equal(live.budgetTotalValue.textContent, "$5,330 / $5,100");
+  assert.equal(live.budgetStatusText.textContent, "$230 over $5,100");
+  assert.match(page, /\$5,330/);
 });
 
 test("the map doesn't send you to Tianmen's suspended cable car", () => {
@@ -205,8 +226,9 @@ test("every day trip hangs off its hub, and the counters match", () => {
   assert.ok(html.includes(`${STOPS.length} Hubs + ${SPOKES.length} Spokes`));
   assert.ok(html.includes(`Toggle ${SPOKES.length} Day-Trip Spokes`));
   assert.ok(html.includes(`>All (${STOPS.length})<`));
-  assert.ok(html.includes(">1 Flight<"));
-  assert.equal(STOPS.filter((s) => s.transitMode === "flight").length, 1);
+  assert.ok(html.includes(">2 Flights<"));
+  assert.equal(STOPS.filter((s) => s.transitMode === "flight").length, 2);
+  assert.doesNotMatch(html + page, /1 Flight|one flight/);
   assert.doesNotMatch(html, /of 14|\/14/);
   const km = STOPS.reduce((sum, s) => sum + s.distanceKm, 0);
   assert.ok(html.includes(`>~${km.toLocaleString("en-US")} km<`), `${km} km`);
@@ -221,7 +243,6 @@ test("flights, day trips and timed tickets follow the stays", () => {
   mentions("t-check", day("chongqing"));
   mentions("t-fly1", day("lijiang"));
   mentions("t-fly2", day("chongqing"));
-  mentions("t-gorge", day("shangrila"));
   mentions("a-jade", day("lijiang", 3));
   mentions("t-wulong", "Tue Jul 13");
   mentions("t-wall", "Wed Aug 4");
@@ -253,13 +274,13 @@ test("nothing is left from the old route", () => {
   const all = html + page + JSON.stringify(T.buildTasks(T.DEFAULT_START));
   assert.doesNotMatch(all, /Dali\b|Chengdu|Leshan|Panda Base|High Trail Trek|2-Day|28 Bends|Halfway|Tea Horse|Tina's/);
   assert.doesNotMatch(all, /5,155|4,993|1,534|\$696|7,840/);
+  assert.doesNotMatch(all, /5,431|5,251|5,562|5,597|1,612|1,432|\$641|8,665|58 (paid )?nights|58 nts/);
 });
 
-test("the gorge stop is optional and says the high trail is closed", () => {
-  const gorge = SPOKES.find((s) => s.id === "tlg");
-  assert.ok(gorge.optional);
-  assert.match(gorge.transitDetail + gorge.summerTip, /high trail[^.]*closed/i);
-  assert.match(find(T.buildTasks(T.DEFAULT_START), "t-gorge").note, /high trail[^.]*closed/i);
+test("Tiger Leaping Gorge is gone", () => {
+  assert.doesNotMatch(html + page + JSON.stringify(T.buildTasks(T.DEFAULT_START)), /Tiger Leaping|\btlg\b|t-gorge|high trail|上虎跳/i);
+  assert.equal(SPOKES.length, 4);
+  assert.match(STOPS.find((s) => s.id === "shangrila").transitDetail, /easy/);
 });
 
 test("estimates are labelled as estimates", () => {
@@ -329,29 +350,51 @@ test("dates written into the map's text match the plan", () => {
     ["xian", "terracotta"], ["jinshanling", "wall"], ["suzhou", "suzhou"]]) assert.ok(text(id).includes(`Day ${tripDay(plan[key])}`), key);
 });
 
-test("the Jul 10 flight is on sale, but rail stays the budgeted plan", () => {
+test("the Jul 10 flight is budgeted at its ¥900 limit, with the train as the fallback", () => {
   const all = html + page + JSON.stringify(T.buildTasks("2027-06-23"));
   assert.doesNotMatch(all, /No nonstop|but not Jul 10|Jul 11 and 12/i);
-  const stop = STOPS.find((s) => s.id === "chongqing"), task = find(T.buildTasks("2027-06-23"), "t-fly2");
-  assert.equal(stop.transitMode, "rail");
-  assert.equal(stop.legYuan, 620);
-  for (const text of [stop.transitDetail, task.note]) { assert.match(text, /\$223/); assert.match(text, /¥900/); }
-  assert.match(task.title, /Sat Jul 10/);
+  const stop = STOPS.find((s) => s.id === "chongqing"), tasks = T.buildTasks("2027-06-23");
+  const fly = find(tasks, "t-fly2"), rail = find(tasks, "t-chongqing-rail");
+  assert.equal(stop.transitMode, "flight");
+  assert.equal(stop.legYuan, 900);
+  for (const text of [stop.transitDetail, fly.note]) {
+    for (const fact of [/\$223/, /¥900/, /¥620/, new RegExp(`falls by about \\$${usd(900 - 620)}`)]) assert.match(text, fact);
+  }
+  assert.match(fly.title, /Sat Jul 10/);
+  assert.equal(fly.by, "2027-05-31");
+  assert.equal(rail.by, "2027-06-26");
+  assert.match(rail.done, /Sat Jul 10/);
+  assert.match(rail.note, /flight one last time[\s\S]*¥900/);
+});
+
+test("the uncertain fares add up against the total", () => {
+  const list = page.match(/<h2>The two uncertain fares<\/h2>([\s\S]*?)<\/section>/)[1];
+  assert.ok(list.includes(`falls by about $${usd(1100) - usd(720)}`));
+  assert.ok(list.includes(`rises by about $${330 - usd(1100)}, to about $${(5341 + 330 - usd(1100)).toLocaleString("en-US")}`));
+  assert.ok(list.includes(`falls by about $${usd(900 - 620)}, to about $${(5341 - usd(900 - 620)).toLocaleString("en-US")}`));
 });
 
 test("the hot cities say when to stay indoors", () => {
   for (const id of ["chongqing", "xian", "hangzhou", "shanghai"]) assert.match(STOPS.find((s) => s.id === id).summerTip, /indoors from about 12 to 4/, id);
 });
 
-test("comfort upgrades are listed with a total, and aren't in the budget", () => {
-  const list = page.match(/<h2>Comfort upgrades<\/h2>([\s\S]*?)<\/section>/)[1];
-  const prices = [...list.matchAll(/<li>[^<]*?about \$(\d+)/g)].map((m) => +m[1]);
-  // Soft berth ¥274 against ¥178; Xi'an's room rate; a ¥900 flight against ¥620 by rail; a heat allowance.
-  assert.deepEqual(prices, [usd(274 - 178), STOPS.find((s) => s.id === "xian").lodgingSolo, usd(900 - 620), 50]);
-  assert.ok(list.includes(`$${(5431 + prices.reduce((a, b) => a + b, 0)).toLocaleString("en-US")}`));
-  assert.match(list, /None of these are in the total/);
-  assert.match(list, /\$54[\s\S]*\$144/);
-  assert.match(page, /Shanghai, about \$100/);
+test("comfort upgrades and trims only list what isn't already in the plan", () => {
+  const section = (name) => page.match(new RegExp(`<h2>${name}</h2>([\\s\\S]*?)</section>`))[1];
+  const upgrades = section("Comfort upgrades"), trims = section("Ways to trim");
+  const prices = [...upgrades.matchAll(/<li>[^<]*?about \$(\d+)/g)].map((m) => +m[1]);
+  // Private rooms at $32 for 10 nights in Shanghai and $30 for 6 in Beijing, and a heat allowance.
+  const rate = (id) => STOPS.find((s) => s.id === id).lodgingSolo;
+  assert.deepEqual(prices, [(32 - rate("shanghai")) * 10 + (30 - rate("beijing")) * 6, 50]);
+  assert.ok(upgrades.includes(`$${(5341 + prices.reduce((a, b) => a + b, 0)).toLocaleString("en-US")}`));
+  assert.match(upgrades, /None of these are in the total/);
+  assert.match(upgrades, /private room in Beijing[\s\S]*\$54[\s\S]*\$144/i);
+  assert.doesNotMatch(upgrades, /berth|Xi'an|flight|\b(Jun|Jul|Aug) \d/);
+  assert.doesNotMatch(trims, /hostel|dorm|Hong Kong/i);
+  assert.doesNotMatch(trims, /Tianmen/);
+
+  // The night train to Hangzhou also saves the last night in Beijing.
+  const saving = `about $${usd(580 - 491) + rate("beijing")}`;
+  for (const text of [trims, STOPS.find((s) => s.id === "hangzhou").transitDetail, T.RAIL.find((r) => r.id === "hangzhou").note]) assert.ok(text.includes(saving), text);
 });
 
 test("optional extras have a price, and links are secure", () => {
@@ -392,13 +435,4 @@ test("the map warns that drones can't be carried into Beijing", () => {
   const day = `Day ${T.STAYS.find((s) => s.id === "beijing").from}`;
   assert.ok(beijing.note.includes(day));
   assert.match(html, new RegExp(`id="droneLegend"[\\s\\S]{0,1600}${day}`));
-});
-
-test("the upgrades have no fixed trip dates, since the start date can move", () => {
-  const section = page.match(/<h2>Comfort upgrades<\/h2>[\s\S]*?<\/section>/)[0];
-  assert.doesNotMatch(section.replace(/<span data-day="\d+">[^<]*<\/span>/g, ""), /\b(Jun|Jul|Aug) \d/);
-  const [, day, text] = section.match(/<span data-day="(\d+)">([^<]*)<\/span>/);
-  assert.equal(+day, T.STAYS.find((s) => s.id === "xian").from);
-  assert.equal(text, T.fmtDay(T.addDays("2027-06-23", +day)));
-  assert.match(page, /querySelectorAll\("\[data-day\]"\)/);
 });

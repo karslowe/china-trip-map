@@ -191,27 +191,32 @@
             <tbody>
               <tr><td>Flight</td><td class="num">$1,285</td></tr>
               <tr><td>China visa</td><td class="num">$140</td></tr>
-              <tr><td>Lodging, 58 paid nights</td><td class="num">$1,612</td></tr>
+              <tr><td>Lodging, 59 paid nights</td><td class="num">$1,465</td></tr>
               <tr><td>Food</td><td class="num">$960</td></tr>
-              <tr><td>Between cities, by train and one flight</td><td class="num">$641</td></tr>
+              <tr><td>Between cities, by train and two flights</td><td class="num">$698</td></tr>
               <tr><td>Local transport, with Suzhou and the airport taxi</td><td class="num">$268</td></tr>
               <tr><td>Attractions, including Tianmen Mountain</td><td class="num">$440</td></tr>
               <tr><td>Wulong and Dazu day trips (Dazu is optional)</td><td class="num">$85</td></tr>
-              <tr class="total"><td>Total, against a $5,100 cap</td><td class="num">$5,431</td></tr>
+              <tr class="total"><td>Total, against a $5,100 cap</td><td class="num">$5,341</td></tr>
             </tbody>
           </table>
-          <p class="small">That's $331 over the cap, before travel insurance. Fares were checked in December 2026 at ¥6.70 to the dollar. Room rates for Guangzhou, Hangzhou and Hongcun are assumptions.</p>
+          <p class="small">That's $241 over the cap, before travel insurance. It's for one person, with dorm beds in Shanghai and Beijing and private rooms everywhere else. With a partner, it's private rooms everywhere with the cost split, about $5,330 each. Fares were checked in December 2026 at ¥6.70 to the dollar. Room rates for Guangzhou, Hangzhou and Hongcun are assumptions.</p>
         </section>
       </div>
 
       <div class="section two">
         <section>
-          <h2>The one uncertain fare</h2>
+          <h2>The two uncertain fares</h2>
           <p>The Guangzhou to Lijiang flight is in the budget at ¥1,100 ($164). That's an estimate: the cheapest nonstop on sale in December 2026 was $330.</p>
           <ul class="rules">
             <li><b>¥1,100 or less,</b> from about May: buy it. The 11:05 AM flight arrives in daylight. It was listed at $360, against $330 for the 5:40 PM one.</li>
             <li><b>Above ¥1,300 ($194):</b> go by rail, about ¥720 ($107) and 14 hours. The total falls by about $57.</li>
-            <li><b>If you pay $330:</b> the total rises by about $166, to about $5,597.</li>
+            <li><b>If you pay $330:</b> the total rises by about $166, to about $5,507.</li>
+          </ul>
+          <p>The Shangri-La to Chongqing flight is in the budget at ¥900 ($134), the most you'd pay for it. It was listed at $223 in December 2026.</p>
+          <ul class="rules">
+            <li><b>¥900 or less, all in:</b> buy it.</li>
+            <li><b>Above ¥900:</b> go by rail, about ¥620 ($93) and 12.5 hours. The total falls by about $42, to about $5,299.</li>
           </ul>
         </section>
         <section>
@@ -226,22 +231,19 @@
           <h2>Ways to trim</h2>
           <p>All optional. None of these are in the total.</p>
           <ul class="rules">
-            <li>Hostel beds in Shanghai, about $100, Beijing, about $75, or Hong Kong, about $68</li>
-            <li>The night train from Beijing to Hangzhou, about $43, if it runs</li>
+            <li>The night train from Beijing to Hangzhou, about $31, if it runs</li>
             <li>Guangzhou before Yangshuo, with trains all the way to Lijiang, about $35 to $92. It means one long day where a missed connection hurts</li>
           </ul>
-          <p class="small">Dorm beds and the night train save money, but they cost you rest.</p>
+          <p class="small">The night train saves money, but it costs you rest.</p>
         </section>
         <section>
           <h2>Comfort upgrades</h2>
           <p>All optional. None of these are in the total.</p>
           <ul class="rules">
-            <li>A soft lower berth on the night train to Xi'an, about $14</li>
-            <li>A Xi'an room for the night of the train, so your bed is ready when you arrive, about $25. Book it from <span data-day="29">Thu Jul 22</span>, and tell the hotel you'll get there the next morning</li>
-            <li>The flight from Shangri-La to Chongqing instead of the train day, about $42 more at ¥900, or $130 more at the $223 listed in December 2026</li>
+            <li>Private rooms instead of dorm beds in Shanghai and Beijing, about $172</li>
             <li>A heat allowance for short taxis, a sun umbrella and electrolytes, about $50</li>
           </ul>
-          <p class="small">All four would bring the total to about $5,562, with the flight at ¥900. Separately, $30 a night in Beijing may be too low: hotels with clear prices started around $54, which would add up to $144 for the stay.</p>
+          <p class="small">Both would bring the total to about $5,563. A private room in Beijing may cost more than the $30 a night used here. Hotels with clear prices started around $54, which would add up to $144 more for the stay.</p>
         </section>
       </div>
     </div>
@@ -404,7 +406,6 @@
       });
       $("rest").innerHTML = [...places].map(([id, days]) =>
         `<li><b>${T.STAYS.find((s) => s.id === id).name}:</b> ${days.join(", ")}</li>`).join("");
-      document.querySelectorAll("[data-day]").forEach((el) => { el.textContent = T.fmtDay(T.addDays(state.start, +el.dataset.day)); });
     }
 
     function renderAll() {
