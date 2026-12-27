@@ -569,7 +569,7 @@
       </div>
 
       <!-- Scrollable Details Body -->
-      <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+      <div id="detailScroll" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
         <!-- Arrival / Departure Transport Banner -->
         <div class="bg-blush rounded-2xl p-3 border border-orange-200/60">
           <div class="text-[10px] uppercase tracking-wider font-bold text-stone-500 mb-1">Transport & Routing</div>
@@ -1370,6 +1370,7 @@
       // Show midpoint duration pills cleanly at zoom >= 5
       map.on("zoomend", updateMidpointVisibility);
       updateMidpointVisibility();
+      document.fonts?.ready.then(updateMidpointVisibility); // names change width when the font arrives
 
       fitAllStops();
     }
@@ -1403,12 +1404,29 @@
       });
     }
 
+    // Places along a leg where its travel time can go: the middle first, then either side of it.
+    function pillSpots(coords) {
+      return [0.5, 0.4, 0.6, 0.3, 0.7].map((t) => {
+        const at = t * (coords.length - 1);
+        const i = Math.floor(at);
+        const [a, b] = [coords[i], coords[Math.min(i + 1, coords.length - 1)]].map((c) => map.project(c, 5));
+        return map.unproject(a.add(b.subtract(a).multiplyBy(at - i)), 5);
+      });
+    }
+
+    // Show a travel time only where it's clear of the markers, their names and the other times.
     function updateMidpointVisibility() {
-      if (map.getZoom() >= 5) {
-        if (!map.hasLayer(midpointMarkersGroup)) midpointMarkersGroup.addTo(map);
-      } else {
-        if (map.hasLayer(midpointMarkersGroup)) map.removeLayer(midpointMarkersGroup);
-      }
+      if (map.getZoom() < 5) return void midpointMarkersGroup.remove();
+      midpointMarkersGroup.addTo(map);
+      const taken = [...document.querySelectorAll(
+        "#map .photo-circle, #map .marker-label, #map .marker-seq-pill, #map .drone-badge")].map((el) => el.getBoundingClientRect());
+      const isClear = (r) => !taken.some((t) => r.left < t.right && t.left < r.right && r.top < t.bottom && t.top < r.bottom);
+      midpointMarkersGroup.eachLayer((marker) => {
+        const pill = marker.getElement().firstElementChild;
+        const spot = marker.spots.find((s) => isClear(marker.setLatLng(s) && pill.getBoundingClientRect()));
+        pill.style.visibility = spot ? "visible" : "hidden";
+        if (spot) taken.push(pill.getBoundingClientRect());
+      });
     }
 
     function createCurvedArc(p1, p2, curvature = 0.24, steps = 36) {
@@ -1458,16 +1476,17 @@
         line.bindTooltip(tooltipHtml, { sticky: true, className: "custom-route-tooltip" });
 
         // Midpoint route duration pill
-        const midPt = coords[Math.floor(coords.length / 2)];
+        const spots = pillSpots(coords);
         const midIcon = L.divIcon({
           className: "",
           html: `<div class="transit-mid-pill ${midClass}">${to.transitPill}</div>`,
           iconSize: [58, 22],
           iconAnchor: [29, 11]
         });
-        const midMarker = L.marker(midPt, { icon: midIcon, zIndexOffset: 220 });
+        const midMarker = L.marker(spots[0], { icon: midIcon, zIndexOffset: 220 });
         midMarker.bindTooltip(tooltipHtml, { direction: "top", offset: [0, -10], className: "custom-route-tooltip" });
         midMarker.on("click", () => selectStop(to.id));
+        midMarker.spots = spots;
         midpointMarkersGroup.addLayer(midMarker);
 
         routeLayers.push({ toId: to.id, line, baseStyle: style });
@@ -1733,6 +1752,7 @@
       if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
       openDetailDrawer(item);
+      document.getElementById("detailScroll").scrollTop = 0;
     };
 
     function openDetailDrawer(item) {
@@ -2136,6 +2156,7 @@
       const dronesBtn = document.getElementById("toggleDronesBtn");
       dronesBtn.addEventListener("click", () => {
         const hidden = document.body.classList.toggle("drones-hidden");
+        updateMidpointVisibility();
         dronesBtn.textContent = hidden ? "Labels: OFF" : "Labels: ON";
         dronesBtn.setAttribute("aria-pressed", String(!hidden));
       });
@@ -2154,6 +2175,7 @@
           spokesBtn.textContent = "Spokes: OFF";
           spokesBtn.className = "bg-stone-100 hover:bg-stone-200 text-stone-600 border border-stone-200 text-[10.5px] font-semibold py-1.5 px-2 rounded-xl transition whitespace-nowrap";
         }
+        updateMidpointVisibility();
       });
 
       // Close Detail Drawer
